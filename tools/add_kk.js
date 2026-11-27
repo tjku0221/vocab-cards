@@ -82,6 +82,13 @@ const OVERRIDE = {
   "usually": "ˋjuʒʊəlɪ",
   "kangaroo": "ˏkæŋgəˋru",
   "toothbrush": "ˋtuθˏbrʌʃ",
+  "whiteboard": "ˋwaɪtˏbord",
+  "bathtub": "ˋbæθˏtʌb",
+  "worried": "ˋwɝɪd",
+  "toothache": "ˋtuθˏek",
+  "stomachache": "ˋstʌməkˏek",
+  "hoodie": "ˋhʊdɪ",
+  "dodgeball": "ˋdɑdʒˏbɔl",
 };
 const file = path.join(__dirname, "..", "words.js");
 let src = fs.readFileSync(file, "utf8");

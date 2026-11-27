@@ -18,6 +18,13 @@ QUERY = {
     "grape": ["grapes", "grape"], "chopsticks": ["chopsticks"], "candy": ["sweet", "candy"], "cookie": ["biscuit", "cookie"],
     "rainy": ["rainy", "rain"], "cloudy": ["cloudy", "cloud"], "windy": ["windy", "wind"], "snowy": ["snowy", "snow"],
     "post office": ["post office"], "firefighter": ["firefighter", "fireman"], "mail carrier": ["postman"],
+    "trash can": ["bin", "rubbish bin", "trash can"], "closet": ["wardrobe", "closet"], "donut": ["doughnut", "donut"],
+    "light": ["light bulb", "light"], "cafeteria": ["canteen", "dining room"], "fan": ["fan", "electric fan"],
+    "muffin": ["muffin", "cupcake"], "dumpling": ["dumpling", "dumplings"], "faucet": ["tap", "faucet"],
+    "sneakers": ["trainers", "sneakers", "sports shoes"], "sweater": ["jumper", "sweater"], "hoodie": ["sweatshirt", "hoodie"],
+    "flashlight": ["torch", "flashlight"], "line": ["queue"], "vacation": ["holidays", "vacation"], "mall": ["shopping centre", "shopping mall"],
+    "gas station": ["petrol station", "gas station"], "ping-pong": ["table tennis", "ping pong"], "soccer": ["football", "soccer"],
+    "cell phone": ["mobile phone"], "french fries": ["chips"], "candy": ["sweet", "candy"],
 }
 CAND_N = 8
 
