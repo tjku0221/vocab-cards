@@ -44,6 +44,8 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill{border-radius:999px;padding:8px 16px;font-size:16px;font-weight:700}
 .pill b{font-weight:900;font-size:18px}
 .pill:nth-child(1){background:var(--pink-soft);color:var(--pink-d)}
+.pvpill{font-family:inherit;box-shadow:var(--shadow-s)}
+#cardModal{z-index:12}   /* 從清單點開整張卡時要疊在清單上面 */
 .pill:nth-child(2){background:var(--butter-soft);color:var(--butter-d)}
 .pill:nth-child(3){background:var(--lav-soft);color:var(--lav-d)}
 .pill:nth-child(4){background:var(--mint-soft);color:var(--mint-d)}
@@ -233,6 +235,7 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
   .tmrbox{margin-top:12px;padding-top:12px}
   /* 整張卡：左右兩欄 */
   .sheet.wcard{max-width:900px}
+  .sheet.pvsheet{max-width:960px}
   .cmbody{flex-direction:row;align-items:center;gap:28px}
   .cmL{flex:0 0 42%} .cmR{flex:1}
   .cmbody .picB{width:150px}
@@ -283,7 +286,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button>
   </header>
   <div class="bar">
-    <div class="pill"><span id="sNewLbl">明天要考</span> <b id="sNew">0</b></div>
+    <button class="pill pvpill" id="pvPill"><span id="sNewLbl">明天要考</span> <b id="sNew">0</b> 📋</button>
     <div class="pill">要複習 <b id="sRev">0</b></div>
     <div class="pill">學過 <b id="sLearn">0</b></div>
     <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
@@ -392,6 +395,15 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
       <button class="btn" id="cmPrev">◀ 上一個</button>
       <button class="btn pri" id="cmNext">下一個 ▶</button>
     </div>
+  </div>
+</div>
+
+<!-- 今天要考／明天要考 清單（點上方的數字隨時打開） -->
+<div class="modal hidden" id="pvModal">
+  <div class="sheet pvsheet">
+    <div class="sheethead"><h3 id="pvmHead">📌 明天要考</h3><button class="xbtn" id="pvmX" aria-label="關閉">✕</button></div>
+    <div class="pvlist" id="pvmList"></div>
+    <div class="row" style="justify-content:center"><button class="flipbtn" id="pvmReview" style="max-width:420px;margin-top:4px">🔁 一張一張看</button></div>
   </div>
 </div>
 
@@ -1005,11 +1017,21 @@ function cmShow(){
   speak(w.w);
 }
 function cmOpen(ids, i){ if(!ids.length) return; cm={ids, i:i||0}; cmShow(); }
-["homeList","tmrList"].forEach(box=>$(box).addEventListener("click", e=>{
+["homeList","tmrList","pvmList"].forEach(box=>$(box).addEventListener("click", e=>{
   const ids=($(box).dataset.ids||"").split(",").filter(Boolean);
   const sb=e.target.closest("[data-say]"); if(sb){ e.stopPropagation(); speak(W(sb.dataset.say).w); return; }
   const row=e.target.closest("[data-open]"); if(row) cmOpen(ids, Number(row.dataset.open));
 }));
+$("pvPill").onclick=()=>{
+  const d=dayOf(today()), pend=testPending(d);
+  const ids = pend ? d.testIds.filter(id=>!d.done.includes(id) && S.pv[id]!==undefined) : tomorrowIds();
+  $("pvmHead").textContent = pend ? "📌 今天要考" : "📌 明天要考";
+  $("pvmList").innerHTML = pvListHtml(ids); $("pvmList").dataset.ids = ids.join(",");
+  $("pvmReview").classList.toggle("hidden", !ids.length);
+  $("pvModal").classList.remove("hidden");
+};
+$("pvmX").onclick=()=>$("pvModal").classList.add("hidden");
+$("pvmReview").onclick=()=>cmOpen(($("pvmList").dataset.ids||"").split(",").filter(Boolean), 0);
 $("tmrReview").onclick=()=>cmOpen(($("tmrList").dataset.ids||"").split(",").filter(Boolean), 0);
 $("cmPrev").onclick=()=>{ if(cm.i>0){ cm.i--; cmShow(); } };
 $("cmNext").onclick=()=>{ if(cm.i<cm.ids.length-1){ cm.i++; cmShow(); } else $("cardModal").classList.add("hidden"); };
