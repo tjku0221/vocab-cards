@@ -143,6 +143,7 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .flip.spell .pic{width:min(36%,180px);font-size:clamp(48px,12vw,90px);margin-bottom:6px}
 .flip.spell .b .zh{margin:2px 0 10px}
 .bigzh{font-size:clamp(40px,9vw,64px);font-weight:900;margin:4px 0 2px}
+.bigsay{font-size:22px;padding:14px 26px;margin-top:4px}
 .lenhint{font-size:clamp(22px,5vw,30px);letter-spacing:8px;color:var(--lav);margin:4px 0 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 .spellrow{width:100%;max-width:560px;margin-top:16px;display:flex;gap:10px}
 .spellrow input{flex:1;min-width:0;font-family:inherit;font-size:clamp(24px,5vw,32px);font-weight:900;letter-spacing:2px;padding:14px 20px;border-radius:22px;border:3px solid var(--line);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;box-shadow:var(--shadow-s)}
@@ -255,9 +256,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
         </div>
         <div id="fSpell" class="hidden">
           <span class="pos" id="posF"></span>
-          <div class="bigzh" id="zhF"></div>
           <div class="lenhint" id="lenF"></div>
-          <button class="say" id="sayAns">🔊 先說說看，再按這裡聽答案</button>
+          <button class="say bigsay" id="sayAns">🔊 再聽一次</button>
         </div>
       </div>
       <div class="face b">
@@ -389,6 +389,18 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <hr>
     <h3>🔒 家長密碼</h3>
     <div class="row"><button class="btn" id="pinChange">更改密碼</button></div>
+    <hr>
+    <h3>☁️ 雲端存進度</h3>
+    <p class="small">把進度自動存到你的 GitHub 私人倉庫。換平板時，在新平板輸入同一把鑰匙就能接上。</p>
+    <div id="syncSet">
+      <div class="row"><input id="syncTok" class="libsearch" style="flex:1;min-width:0" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="貼上 GitHub 鑰匙（github_pat_ 開頭）"><button class="btn pri" id="syncSave">連線</button></div>
+    </div>
+    <p class="small" id="syncInfo"></p>
+    <div class="row hidden" id="syncOnBox">
+      <button class="btn" id="syncNow">立刻存一次</button>
+      <button class="btn" id="syncLoad">從雲端載入</button>
+      <button class="btn warn" id="syncOff">停用</button>
+    </div>
     <div id="testBox">
     <hr>
     <h3>🧪 測試用</h3>
@@ -418,11 +430,18 @@ const TEST = /[?&]test\b/.test(location.search);   // 網址加 ?test 才會出�
 
 /* ===== 儲存（localStorage 可能被擋，全部包 try/catch） ===== */
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+// 有真的改到東西才記下修改時間、排程存到雲端（lastSaved／loadedAt 在下面讀完資料後設定）
+var lastSaved="", loadedAt=0;
+function save(){ try{
+  const s0=JSON.stringify(Object.assign({}, S, {updatedAt:0}));
+  if(s0!==lastSaved){ lastSaved=s0; S.updatedAt=Date.now(); schedulePush(); }
+  localStorage.setItem(KEY, JSON.stringify(S));
+}catch(e){} }
 let S = load() || { cards:{}, dayOffset:0, daily:{}, voice:"", rate:0.85 };
 if(!S.mode) S.mode = "spell";
 if(!S.stars) S.stars = {};   // 星星收藏 {id:true}
 if(!S.pv) S.pv = {};         // 預習中的字 {id: 預習日期}
+lastSaved = JSON.stringify(Object.assign({}, S, {updatedAt:0})); loadedAt = S.updatedAt||0;
 if(!TEST) S.dayOffset = 0;   // 正式使用時一律用真實日期
 for(const c of Object.values(S.cards)) delete c.drawing;   // 舊版畫的圖已不使用
 // 請瀏覽器把資料標成「重要、不要自動清掉」（加到主畫面後效果最好）
@@ -501,7 +520,8 @@ function picHtml(w){ return w.img ? `<img src="${w.img}" alt="">` : ""; }
 function markEx(w){
   const base=w.w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
   const forms=(w.forms||"").replace(/（.*?）/g,"").split(/[；;,]/).map(s=>s.trim()).filter(Boolean).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
-  const re=new RegExp(`\\b(${[base+"(?:s|es|ed|d|ing|'s)?", ...forms].join("|")})\\b`,"gi");
+  if(w.hl) forms.push(...String(w.hl).split(",").map(s=>s.trim()));
+  const re=new RegExp(`\\b(${[base+"(?:s|es|ed|d|ing|er|est|'s)?", ...forms].join("|")})\\b`,"gi");
   return esc(w.en).replace(re,'<mark class="hl">$1</mark>');
 }
 function fillBack(w){
@@ -551,10 +571,11 @@ function showCard(w, k){
   $("wordF").textContent = cur.w;
   fillBack(cur);
   if(spell){
-    $("posF").textContent = cur.pos; $("zhF").textContent = cur.zh; renderLen();
+    // 考試類畫面只給圖、詞性、字母底線和聲音（不顯示中文、英文、音標），卡片一出來就唸一次
+    $("posF").textContent = cur.pos; renderLen();
     const inp=$("spellIn"); inp.value=""; inp.disabled=false;
-    // 拼字不自動唸（會直接洩漏答案）
-  }else speak(cur.w);
+  }
+  speak(cur.w);
 }
 function showHome(){
   const d=dayOf(today());
@@ -902,7 +923,7 @@ function renderTable(){
     return `<tr><td>${w.w}</td><td>${w.zh}</td><td>${st}</td><td>${c?c.wrong:0}</td><td>${esc(lastWrong)}</td></tr>`; }).join("");
   $("wordTable").innerHTML = `<table class="words"><tr><th>單字</th><th>中文</th><th>狀態</th><th>答錯</th><th>最近拼錯</th></tr>${rows}</table>`;
 }
-function openSettings(){$("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){ renderSync(); $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
@@ -983,7 +1004,107 @@ $("parentMore").onclick=()=>{
   more(); $("setModal").classList.add("hidden");
 };
 
-buildQueue(); show();
+/* ===== 雲端存進度：自動存到 GitHub 私人 repo（tjku0221/vocab-progress 的 progress.json） =====
+   鑰匙（GitHub fine-grained token，只能改這一個私人 repo）由家長在設定頁輸入，只存在這台裝置，不寫在程式裡。
+   有改動就在幾秒後自動存；打開網頁、切回來時，如果雲端比這台新（別台裝置練過），就改用雲端的進度。
+   測試模式（?test）一律不連雲端，避免把測試資料存上去。 */
+var SYNC_KEY="vocabCards.sync", SYNC_REPO="tjku0221/vocab-progress", SYNC_PATH="progress.json";
+var SY=(function(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY))||{}; }catch(e){ return {}; } })();
+var pushT=null, pushing=false, pushAgain=false, pulled=false, dirty=false, lastPull=0;
+function sySave(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); }catch(e){} }
+function syOn(){ return !TEST && !!SY.token; }
+function b64e(s){ return btoa(unescape(encodeURIComponent(s))); }
+function b64d(s){ return decodeURIComponent(escape(atob(String(s).replace(/\s/g,"")))); }
+function gh(method, body){
+  return fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_PATH}` + (method==="GET" ? "?t="+Date.now() : ""), {
+    method, cache:"no-store",
+    headers: Object.assign({Authorization:"Bearer "+SY.token, Accept:"application/vnd.github+json"}, body?{"Content-Type":"application/json"}:{}),
+    body: body ? JSON.stringify(body) : undefined });
+}
+function payload(){ const o=Object.assign({}, S); delete o.voice; delete o.pin; delete o.dayOffset; return o; }   // 聲音、密碼是每台裝置自己的
+async function pullRemote(){
+  const r=await gh("GET");
+  if(r.status===404) return {sha:null, data:null};
+  if(!r.ok) throw new Error(r.status===401||r.status===403 ? "鑰匙無效、過期或沒有權限" : "HTTP "+r.status);
+  const j=await r.json(); return {sha:j.sha, data:JSON.parse(b64d(j.content))};
+}
+function schedulePush(delay){
+  if(!syOn()) return;
+  if(!pulled){ dirty=true; return; }   // 還沒跟雲端比對過，先不要存，免得蓋掉別台的進度
+  clearTimeout(pushT); pushT=setTimeout(pushNow, delay==null ? 6000 : delay);
+}
+async function pushNow(){
+  if(!syOn() || !pulled) return;
+  clearTimeout(pushT);
+  if(pushing){ pushAgain=true; return; }
+  pushing=true;
+  try{
+    for(let i=0;i<2;i++){
+      const at=S.updatedAt||0;
+      const body={message:"進度 "+today(), content:b64e(JSON.stringify(payload()))}; if(SY.sha) body.sha=SY.sha;
+      const r=await gh("PUT", body);
+      if(r.ok){ const j=await r.json(); SY.sha=j.content.sha; SY.last=Date.now(); SY.err=""; loadedAt=at; break; }
+      if(r.status===409 || r.status===422){ SY.sha=(await pullRemote()).sha; continue; }   // 版本對不上：拿最新的版本號再存一次（以這台為準）
+      SY.err = r.status===401||r.status===403 ? "鑰匙無效、過期或沒有權限" : "存檔失敗（HTTP "+r.status+"）"; break;
+    }
+  }catch(e){ SY.err="網路連不上，等一下會再試"; }
+  sySave(); pushing=false; renderSync();
+  if(pushAgain){ pushAgain=false; schedulePush(1500); }
+}
+function adopt(data){   // 改用雲端的進度（保留這台的聲音、密碼）
+  S=Object.assign({}, data, {voice:S.voice, pin:S.pin, dayOffset:0});
+  for(const k of ["cards","daily","stars","pv"]) if(!S[k]) S[k]={};
+  if(!S.mode) S.mode="spell"; if(!S.rate) S.rate=0.85;
+  lastSaved=JSON.stringify(Object.assign({}, S, {updatedAt:0}));
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  clearTimeout(pushT); dirty=false;
+  if(!pop){ buildQueue(); show(); }
+}
+// 打開網頁、切回來時：雲端比這台新就用雲端的；這台比較新就存上去
+async function syncPull(force){
+  if(!syOn()) return;
+  if(!force && Date.now()-lastPull<30000) return; lastPull=Date.now();
+  try{
+    const rm=await pullRemote(); SY.sha=rm.sha; SY.err="";
+    const remoteAt=(rm.data&&rm.data.updatedAt)||0;
+    if(rm.data && remoteAt > (loadedAt||0)){ adopt(rm.data); loadedAt=remoteAt; pulled=true; }
+    else { pulled=true; if(dirty || !rm.data){ dirty=false; schedulePush(500); } }
+  }catch(e){ SY.err=e.message||"網路連不上"; }
+  sySave(); renderSync();
+}
+function fmtTime(ms){ if(!ms) return "還沒存過"; const d=new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+function renderSync(){
+  if(!$("syncInfo")) return;
+  $("syncSet").classList.toggle("hidden", !!SY.token && !TEST);
+  $("syncOnBox").classList.toggle("hidden", !SY.token || TEST);
+  $("syncInfo").textContent = TEST ? "測試模式（網址有 ?test）不會連到雲端。"
+    : !SY.token ? "還沒設定：進度只存在這台裝置。"
+    : (SY.err ? "⚠️ " + SY.err + "｜" : "✅ 已連線｜") + "上次存到雲端：" + fmtTime(SY.last);
+}
+$("syncSave").onclick=async()=>{
+  const tok=$("syncTok").value.trim();
+  if(!/^(github_pat_|ghp_)\w+$/.test(tok)){ alert("鑰匙格式不對，應該是 github_pat_ 開頭的一長串英數字。"); return; }
+  SY={token:tok}; $("syncInfo").textContent="連線中…";
+  try{
+    const rm=await pullRemote(); SY.sha=rm.sha; pulled=true; sySave(); $("syncTok").value="";
+    if(rm.data){
+      const n=Object.values(rm.data.cards||{}).filter(c=>c.seen).length;
+      if(confirm(`雲端已經有進度（學過 ${n} 個字，最後更新 ${fmtTime(rm.data.updatedAt)}）。\n\n按「確定」：改用雲端的進度（換新平板時選這個）\n按「取消」：用這台的進度蓋掉雲端`)){ adopt(rm.data); loadedAt=rm.data.updatedAt||0; }
+      else await pushNow();
+    }else await pushNow();
+    renderSync(); if(!SY.err) alert("連線成功！之後進度會自動存到雲端。");
+  }catch(e){ SY={}; sySave(); renderSync(); alert("連線失敗："+(e.message||"網路連不上")+"\n請確認鑰匙有勾選 vocab-progress 的 Contents 讀寫權限。"); }
+};
+$("syncNow").onclick=()=>{ dirty=false; pushNow(); };
+$("syncLoad").onclick=async()=>{
+  try{ const rm=await pullRemote(); if(!rm.data){ alert("雲端還沒有進度。"); return; }
+    if(confirm("要用雲端的進度取代這台的進度嗎？")){ SY.sha=rm.sha; adopt(rm.data); loadedAt=rm.data.updatedAt||0; sySave(); renderSync(); alert("已載入雲端的進度。"); } }
+  catch(e){ alert("載入失敗："+(e.message||"網路連不上")); }
+};
+$("syncOff").onclick=()=>{ if(confirm("要停用雲端存進度嗎？（雲端上已存的資料不會被刪掉；這台裝置會忘記鑰匙）")){ SY={}; sySave(); renderSync(); } };
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(syOn() && pulled) pushNow(); } else syncPull(); });
+
+buildQueue(); show(); renderSync(); syncPull(true);
 </script>
 </body>
 </html>
