@@ -1245,7 +1245,7 @@ async function pushNow(){
       const at=S.updatedAt||0;
       const body={message:"進度 "+today(), content:b64e(JSON.stringify(payload()))}; if(SY.sha) body.sha=SY.sha;
       const r=await gh("PUT", body);
-      if(r.ok){ const j=await r.json(); SY.sha=j.content.sha; SY.last=Date.now(); SY.err=""; loadedAt=at; break; }
+      if(r.ok){ const j=await r.json(); SY.sha=j.content.sha; SY.last=Date.now(); SY.err=""; loadedAt=at; SY.syncedAt=at; break; }
       if(r.status===409 || r.status===422){ SY.sha=(await pullRemote()).sha; continue; }   // 版本對不上：拿最新的版本號再存一次（以這台為準）
       SY.err = r.status===401||r.status===403 ? "鑰匙無效、過期或沒有權限" : "存檔失敗（HTTP "+r.status+"）"; break;
     }
@@ -1269,8 +1269,8 @@ async function syncPull(force){
   try{
     const rm=await pullRemote(); SY.sha=rm.sha; SY.err="";
     const remoteAt=(rm.data&&rm.data.updatedAt)||0;
-    if(rm.data && remoteAt > (loadedAt||0)){ adopt(rm.data); loadedAt=remoteAt; pulled=true; }
-    else { pulled=true; if(dirty || !rm.data){ dirty=false; schedulePush(500); } }
+    if(rm.data && remoteAt > (loadedAt||0)){ adopt(rm.data); loadedAt=remoteAt; SY.syncedAt=remoteAt; pulled=true; }
+    else { pulled=true; if(!rm.data || hasUnsynced()){ dirty=false; schedulePush(500); } }   // 上次關掉前沒存上去的改動，打開時補存
   }catch(e){ SY.err=e.message||"網路連不上"; }
   sySave(); renderSync();
 }
@@ -1298,7 +1298,7 @@ async function connectCheck(){
   const rm=await pullRemote(); SY.sha=rm.sha; pulled=true; sySave();
   if(rm.data){
     const n=Object.values(rm.data.cards||{}).filter(c=>c.seen).length;
-    if(confirm(`雲端已經有「${whoName()}」的進度（學過 ${n} 個字，最後更新 ${fmtTime(rm.data.updatedAt)}）。\n\n按「確定」：改用雲端的進度（換新裝置時選這個）\n按「取消」：用這台的進度蓋掉雲端`)){ adopt(rm.data); loadedAt=rm.data.updatedAt||0; }
+    if(confirm(`雲端已經有「${whoName()}」的進度（學過 ${n} 個字，最後更新 ${fmtTime(rm.data.updatedAt)}）。\n\n按「確定」：改用雲端的進度（換新裝置時選這個）\n按「取消」：用這台的進度蓋掉雲端`)){ adopt(rm.data); loadedAt=rm.data.updatedAt||0; SY.syncedAt=loadedAt; }
     else await pushNow();
   }else await pushNow();
   renderSync();
@@ -1319,11 +1319,13 @@ $("whoSave").onclick=async()=>{
 $("syncNow").onclick=()=>{ dirty=false; pushNow(); };
 $("syncLoad").onclick=async()=>{
   try{ const rm=await pullRemote(); if(!rm.data){ alert("雲端還沒有進度。"); return; }
-    if(confirm("要用雲端的進度取代這台的進度嗎？")){ SY.sha=rm.sha; adopt(rm.data); loadedAt=rm.data.updatedAt||0; sySave(); renderSync(); alert("已載入雲端的進度。"); } }
+    if(confirm("要用雲端的進度取代這台的進度嗎？")){ SY.sha=rm.sha; adopt(rm.data); loadedAt=rm.data.updatedAt||0; SY.syncedAt=loadedAt; sySave(); renderSync(); alert("已載入雲端的進度。"); } }
   catch(e){ alert("載入失敗："+(e.message||"網路連不上")); }
 };
 $("syncOff").onclick=()=>{ if(confirm("要停用雲端存進度嗎？（雲端上已存的資料不會被刪掉；這台裝置會忘記鑰匙）")){ SY={}; sySave(); renderSync(); } };
-document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(syOn() && pulled) pushNow(); } else syncPull(); });
+// 切到別的 App／關掉畫面：上次存到雲端之後有新的改動才存（loadedAt＝上次跟雲端同步時的修改時間）
+function hasUnsynced(){ return dirty || (S.updatedAt||0) > (SY.syncedAt||0); }   // SY.syncedAt：上次存上／載入雲端時的修改時間（記在裝置上）
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(syOn() && pulled && hasUnsynced()) pushNow(); } else syncPull(); });
 
 kbBuild(); renderWho(); buildQueue(); show(); renderSync(); syncPull(true);
 </script>
