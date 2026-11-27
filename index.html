@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="單字卡">
+<meta name="theme-color" content="#F6F0FB">
+<title>每日單字卡</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F0FB; --card:#FFFFFF; --ink:#4A3B5C; --muted:#9A8CAB; --line:#EDE3F5;
+  --lav:#C3B0EC; --lav-d:#8B6FCB; --lav-soft:#F0E9FC;
+  --pink:#F7BBD3; --pink-d:#D2668F; --pink-soft:#FDECF3;
+  --mint:#AEE1CD; --mint-d:#3D9878; --mint-soft:#E5F6EE;
+  --butter:#FBE5A2; --butter-d:#A57A12; --butter-soft:#FFF7DC;
+  --pri:var(--lav-d); --ok:var(--mint-d); --ok-soft:var(--mint-soft); --no:var(--pink-d); --no-soft:var(--pink-soft);
+  --shadow:0 10px 30px rgba(139,111,203,.16); --shadow-s:0 4px 14px rgba(139,111,203,.14);
+  --f:"Nunito","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{color:var(--ink);font-family:var(--f);-webkit-user-select:none;user-select:none;
+  background-color:var(--bg);
+  background-image:radial-gradient(circle at 8% 12%,#FBE3EF 0 140px,transparent 141px),
+    radial-gradient(circle at 96% 30%,#E6F6EE 0 120px,transparent 121px),
+    radial-gradient(circle at 12% 92%,#FFF4D6 0 130px,transparent 131px),
+    radial-gradient(circle at 90% 95%,#EEE6FC 0 160px,transparent 161px);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;cursor:pointer;border:0;transition:transform .12s}
+button:active{transform:scale(.97)}
+.app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:18px 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+header h1{font-size:24px;margin:0;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--lav));display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:var(--shadow-s)}
+.iconbtn{background:var(--card);border-radius:16px;width:50px;height:50px;font-size:22px;box-shadow:var(--shadow-s);color:var(--lav-d)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pill{border-radius:999px;padding:8px 16px;font-size:16px;font-weight:700}
+.pill b{font-weight:900;font-size:18px}
+.pill:nth-child(1){background:var(--pink-soft);color:var(--pink-d)}
+.pill:nth-child(2){background:var(--butter-soft);color:var(--butter-d)}
+.pill:nth-child(3){background:var(--lav-soft);color:var(--lav-d)}
+.pill:nth-child(4){background:var(--mint-soft);color:var(--mint-d)}
+.progress{height:12px;background:#fff;border-radius:99px;overflow:hidden;margin-bottom:18px;box-shadow:inset 0 0 0 2px var(--line)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));width:0;transition:width .4s;border-radius:99px}
+
+/* 卡片 */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:1400px}
+.flip{width:100%;max-width:560px;aspect-ratio:4/5;max-height:62vh;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);
+  border-radius:32px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;
+  outline:2px dashed var(--line);outline-offset:-12px}
+.face.b{transform:rotateY(180deg);justify-content:flex-start;padding-top:26px}
+.tag{position:absolute;top:20px;left:20px;font-size:14px;font-weight:800;padding:5px 12px;border-radius:99px;background:var(--mint-soft);color:var(--mint-d)}
+.tag.new{background:var(--pink-soft);color:var(--pink-d)}
+.tag.quiz{background:var(--butter-soft);color:var(--butter-d)}
+.topic{position:absolute;top:20px;right:20px;font-size:14px;font-weight:800;padding:5px 12px;border-radius:99px;background:var(--lav-soft);color:var(--lav-d)}
+.pinbox{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.pinbox input{font-size:32px;letter-spacing:12px;text-align:center;width:200px;padding:10px;border-radius:16px;border:3px solid var(--line);font-family:inherit;-webkit-user-select:text;user-select:text}
+.pinbox input:focus{outline:none;border-color:var(--lav)}
+.pinerr{color:var(--pink-d);font-weight:800;min-height:1.4em}
+.pic{width:min(46%,230px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(56px,16vw,110px);line-height:1;margin-bottom:10px;
+  background:var(--butter-soft);border-radius:28px;padding:10px;flex:none}
+.pic img,.picB img{width:100%;height:100%;object-fit:contain;border-radius:18px}
+.pic img.mine,.picB img.mine{background:#fff;border:2px dashed var(--lav)}
+.word{font-size:clamp(44px,9vw,72px);font-weight:900;letter-spacing:1px;margin:4px 0 8px;color:var(--ink)}
+.say{background:var(--lav-soft);color:var(--lav-d);border-radius:999px;padding:11px 20px;font-size:18px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.hint{color:var(--muted);font-size:16px;margin-top:16px}
+.b .word{font-size:clamp(34px,7vw,52px);margin:0}
+.picB{width:clamp(76px,16vw,116px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,10vw,70px);line-height:1;margin:2px 0 6px;flex:none;
+  background:var(--butter-soft);border-radius:22px;padding:6px}
+.pos{display:inline-block;margin:8px 0 2px;padding:4px 14px;border-radius:99px;background:var(--butter-soft);color:var(--butter-d);font-size:16px;font-weight:800}
+.zh{font-size:clamp(28px,6vw,40px);font-weight:900;margin:6px 0 14px}
+.ex{background:var(--lav-soft);border-radius:22px;padding:14px 16px;width:100%;text-align:left}
+.ex .en{font-size:clamp(19px,3.6vw,24px);font-weight:800;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+.ex .en span{flex:1}
+.ex .en .say{padding:8px 12px;font-size:16px;flex:none;background:#fff}
+.ex .ct{color:var(--muted);font-size:17px;margin-top:6px}
+.drawbtn{margin-top:14px;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:10px 20px;font-size:17px;font-weight:800}
+
+.answers{display:flex;gap:14px;width:100%;max-width:560px;margin-top:18px}
+.answers button{flex:1;border-radius:24px;padding:18px 10px;font-size:22px;font-weight:900;box-shadow:var(--shadow-s)}
+.no{background:var(--pink-soft);color:var(--pink-d)}
+.yes{background:var(--mint-soft);color:var(--mint-d)}
+.flipbtn{width:100%;max-width:560px;margin-top:18px;border-radius:24px;padding:18px;font-size:22px;font-weight:900;background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff;box-shadow:var(--shadow)}
+.hidden{display:none!important}
+
+/* 拼字模式 */
+.flip.spell{aspect-ratio:auto;max-height:none;height:clamp(420px,60vh,640px)}
+.flip.spell .picB{width:clamp(70px,12vw,92px)}
+.flip.spell .face.b{padding-top:22px}
+.flip.spell .drawbtn{margin-top:10px}
+.flip.spell .face{overflow:auto}
+.flip.spell .pic{width:min(36%,180px);font-size:clamp(48px,12vw,90px);margin-bottom:6px}
+.flip.spell .b .zh{margin:2px 0 10px}
+.bigzh{font-size:clamp(40px,9vw,64px);font-weight:900;margin:4px 0 2px}
+.lenhint{font-size:clamp(22px,5vw,30px);letter-spacing:8px;color:var(--lav);margin:4px 0 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.spellrow{width:100%;max-width:560px;margin-top:16px;display:flex;gap:10px}
+.spellrow input{flex:1;min-width:0;font-family:inherit;font-size:clamp(24px,5vw,32px);font-weight:900;letter-spacing:2px;padding:14px 20px;border-radius:22px;border:3px solid var(--line);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;box-shadow:var(--shadow-s)}
+.spellrow input::placeholder{color:#CBBEDB;font-weight:700}
+.spellrow input:focus{outline:none;border-color:var(--lav)}
+.spellrow button{border-radius:22px;padding:0 20px;font-size:20px;font-weight:900;box-shadow:var(--shadow-s)}
+.checkbtn{background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff}
+.hintbtn{background:var(--butter-soft);color:var(--butter-d)}
+.result{font-size:22px;font-weight:900;margin:0 0 4px}
+.result.ok{color:var(--ok)} .result.no{color:var(--no)}
+.mine{font-size:clamp(22px,4.5vw,28px);font-weight:900;letter-spacing:3px;margin-bottom:6px}
+.mine .good{color:var(--ok)} .mine .bad{color:var(--no);text-decoration:underline wavy} .mine .bad.x{text-decoration:line-through} .mine .miss{color:var(--no);text-decoration:none}
+.mine small{font-size:15px;letter-spacing:0;color:var(--muted);font-weight:700}
+
+/* 完成畫面 */
+.done{text-align:center;padding:30px 20px;background:#fff;border-radius:32px;box-shadow:var(--shadow);margin-top:20px}
+.done .big{font-size:84px}
+.done h2{font-size:30px;margin:10px 0;font-weight:900}
+.done p{font-size:18px;color:var(--muted);white-space:pre-line;line-height:1.6}
+.credit{text-align:center;font-size:12px;color:var(--muted);margin-top:18px;line-height:1.5}
+
+/* 彈出視窗 */
+.modal{position:fixed;inset:0;background:rgba(74,59,92,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.sheet h3{margin:0 0 10px;font-size:22px;font-weight:900}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.sheet label{font-size:16px;font-weight:700}
+.sheet select{font-size:16px;padding:10px;border-radius:14px;border:2px solid var(--line);max-width:100%;font-family:inherit;color:var(--ink);background:#fff}
+.btn{background:var(--lav-soft);color:var(--lav-d);border-radius:16px;padding:12px 16px;font-size:17px;font-weight:800}
+.btn.pri{background:var(--lav-d);color:#fff}
+.btn.warn{background:var(--pink-soft);color:var(--pink-d)}
+.small{font-size:14px;color:var(--muted)}
+canvas{width:100%;aspect-ratio:1;background:#fff;border:3px dashed var(--lav);border-radius:22px;touch-action:none;display:block}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.colors button.on{box-shadow:0 0 0 3px var(--lav-d)}
+table.words{width:100%;border-collapse:collapse;font-size:15px}
+table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><span class="logo">✿</span>每日單字卡</h1>
+    <button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button>
+  </header>
+  <div class="bar">
+    <div class="pill">今天新字 <b id="sNew">0</b> / <span id="sNewMax">5</span></div>
+    <div class="pill">要複習 <b id="sRev">0</b></div>
+    <div class="pill">學過 <b id="sLearn">0</b></div>
+    <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <div class="stage" id="stage">
+    <div class="flip" id="flip">
+      <div class="face f">
+        <span class="tag" id="tagF"></span>
+        <span class="topic" id="topicF"></span>
+        <div class="pic" id="picF"></div>
+        <div id="fMeaning">
+          <div class="word" id="wordF"></div>
+          <button class="say" id="sayW">🔊 聽發音</button>
+          <div class="hint">想想看這個字是什麼意思？想好了就翻面</div>
+        </div>
+        <div id="fSpell" class="hidden">
+          <span class="pos" id="posF"></span>
+          <div class="bigzh" id="zhF"></div>
+          <div class="lenhint" id="lenF"></div>
+          <button class="say" id="sayAns">🔊 先說說看，再按這裡聽答案</button>
+        </div>
+      </div>
+      <div class="face b">
+        <div id="spellRes" class="hidden">
+          <div class="result" id="resTxt"></div>
+          <div class="mine" id="mine"></div>
+        </div>
+        <div class="picB" id="picB"></div>
+        <div class="word" id="wordB"></div>
+        <span class="pos" id="posB"></span>
+        <div class="zh" id="zhB"></div>
+        <div class="ex">
+          <div class="en"><span id="exEn"></span><button class="say" id="sayS">🔊</button></div>
+          <div class="ct" id="exZh"></div>
+        </div>
+      </div>
+    </div>
+    <form class="spellrow hidden" id="spellRow" autocomplete="off" onsubmit="return false">
+      <input id="spellIn" type="text" inputmode="latin" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="拼拼看…" aria-label="輸入英文拼字">
+      <button type="button" class="hintbtn" id="hintBtn">💡</button>
+      <button type="submit" class="checkbtn" id="checkBtn">檢查</button>
+    </form>
+    <button class="flipbtn hidden" id="nextBtn">下一個 ➜</button>
+    <button class="flipbtn" id="flipBtn">翻面看答案</button>
+    <div class="answers hidden" id="ans">
+      <button class="no" id="noBtn">😵 不記得</button>
+      <button class="yes" id="yesBtn">😄 記得</button>
+    </div>
+  </div>
+
+  <div class="done hidden" id="done">
+    <div class="big">🌟</div>
+    <h2>今天完成了！</h2>
+    <p id="doneTxt"></p>
+    <button class="flipbtn hidden" id="moreBtn" style="max-width:420px">🚀 再來 5 個！</button>
+  </div>
+  <div class="credit">圖片作者：Sergio Palao｜來源：ARASAAC（https://arasaac.org）｜授權：CC BY-NC-SA｜所有權：西班牙亞拉岡自治區政府</div>
+</div>
+
+<!-- 家長密碼 -->
+<div class="modal hidden" id="pinModal">
+  <div class="sheet pinbox" style="max-width:380px">
+    <h3 id="pinTitle">🔒 家長密碼</h3>
+    <p class="small" id="pinTip"></p>
+    <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="家長密碼">
+    <div class="pinerr" id="pinErr"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="pinCancel">取消</button>
+      <button class="btn pri" id="pinOk">確定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="modal hidden" id="setModal">
+  <div class="sheet">
+    <h3>⚙️ 設定（家長用）</h3>
+    <div class="row"><label for="voiceSel">發音聲音：</label></div>
+    <div class="row"><select id="voiceSel"></select><button class="btn" id="voiceTest">🔊 試聽</button></div>
+    <p class="small" id="voiceInfo"></p>
+    <div class="row"><label for="modeSel">練習方式：</label>
+      <select id="modeSel"><option value="spell">看中文 → 說英文 → 打字拼</option><option value="meaning">看英文 → 想中文</option></select></div>
+    <div class="row"><label>說話速度：</label>
+      <select id="rateSel"><option value="0.7">慢</option><option value="0.85">稍慢</option><option value="1">正常</option></select></div>
+    <hr>
+    <h3>📋 單字進度</h3>
+    <div id="wordTable"></div>
+    <hr>
+    <h3>➕ 今天多給 5 個新字</h3>
+    <p class="small">不管有沒有全部答對，由家長決定今天再加 5 個新字。</p>
+    <div class="row"><button class="btn" id="parentMore">今天再加 5 個</button></div>
+    <hr>
+    <h3>🔒 家長密碼</h3>
+    <div class="row"><button class="btn" id="pinChange">更改密碼</button></div>
+    <div id="testBox">
+    <hr>
+    <h3>🧪 測試用</h3>
+    <p class="small">試用版用：模擬過了一天，看哪些字會跑出來複習。目前模擬日期：<b id="simDate"></b></p>
+    <div class="row">
+      <button class="btn" id="nextDay">⏭️ 跳到下一天</button>
+      <button class="btn warn" id="reset">清除全部進度</button>
+    </div>
+    </div>
+    <div class="row"><button class="btn pri" id="setClose">關閉</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== 單字資料（試用版；來源：教育部國民中小學英語參考字彙。例句自編。圖：ARASAAC） =====
+   同一主題的字排在一起，每天的新字依序從同一個主題拿 */
+const WORDS = [
+  {id:"apple",  w:"apple",  topic:"食物飲料", pos:"名詞",   zh:"蘋果",   img:"img/apple.png",   en:"I eat an apple every morning.",   ct:"我每天早上吃一顆蘋果。"},
+  {id:"banana", w:"banana", topic:"食物飲料", pos:"名詞",   zh:"香蕉",   img:"img/banana.png",  en:"Monkeys like bananas.",          ct:"猴子喜歡香蕉。"},
+  {id:"eat",    w:"eat",    topic:"食物飲料", pos:"動詞",   zh:"吃",     img:"img/eat.png",     en:"What do you want to eat?",       ct:"你想吃什麼？"},
+  {id:"drink",  w:"drink",  topic:"食物飲料", pos:"動詞",   zh:"喝",     img:"img/drink.png",   en:"I drink milk at breakfast.",     ct:"我早餐喝牛奶。"},
+  {id:"water",  w:"water",  topic:"食物飲料", pos:"名詞",   zh:"水",     img:"img/water.png",   en:"Can I have some water, please?", ct:"可以給我一點水嗎？"},
+  {id:"school", w:"school", topic:"學校",     pos:"名詞",   zh:"學校",   img:"img/school.png",  en:"I go to school by bus.",         ct:"我搭公車去上學。"},
+  {id:"teacher",w:"teacher",topic:"學校",     pos:"名詞",   zh:"老師",   img:"img/teacher.png", en:"My teacher is very nice.",       ct:"我的老師人很好。"},
+  {id:"book",   w:"book",   topic:"學校",     pos:"名詞",   zh:"書",     img:"img/book.png",    en:"Can I read your book?",          ct:"我可以看你的書嗎？"},
+  {id:"pen",    w:"pen",    topic:"學校",     pos:"名詞",   zh:"筆",     img:"img/pen.png",     en:"May I use your pen?",            ct:"我可以用你的筆嗎？"},
+  {id:"friend", w:"friend", topic:"學校",     pos:"名詞",   zh:"朋友",   img:"img/friend.png",  en:"She is my best friend.",         ct:"她是我最好的朋友。"},
+  {id:"happy",  w:"happy",  topic:"心情與動作", pos:"形容詞", zh:"快樂的", img:"img/happy.png",   en:"I am happy to see you.",         ct:"見到你我很開心。"},
+  {id:"sad",    w:"sad",    topic:"心情與動作", pos:"形容詞", zh:"難過的", img:"img/sad.png",     en:"Why are you sad?",               ct:"你為什麼難過？"},
+  {id:"like",   w:"like",   topic:"心情與動作", pos:"動詞",   zh:"喜歡",   img:"img/like.png",    en:"Do you like dogs?",              ct:"你喜歡狗嗎？"},
+  {id:"run",    w:"run",    topic:"心情與動作", pos:"動詞",   zh:"跑",     img:"img/run.png",     en:"Let's run to the park!",         ct:"我們跑去公園吧！"},
+  {id:"big",    w:"big",    topic:"心情與動作", pos:"形容詞", zh:"大的",   img:"img/big.png",     en:"The elephant is very big.",      ct:"這隻大象非常大。"}
+];
+const NEW_PER_DAY = 5;
+const MAX_EXTRA = 2;      // 一輪 5 個新字全部一次答對（沒錯、沒用提示），可以再來 5 個；一天最多加碼 2 輪
+const GAPS = [0, 1, 2, 4, 8, 16];   // 第 1～5 級答對後，隔幾天再出現；第 5 級再答對＝學會
+const REVIEW_CAP = 20;    // 一天最多複習幾個，其餘延到隔天（避免幾天沒練後一次堆太多）
+const QUIZ_N = 3;         // 每天最後的「抽考關」：從已學會的字抽幾個
+const KEY = "vocabCards.v1";
+const TEST = /[?&]test\b/.test(location.search);   // 網址加 ?test 才會出現測試按鈕
+
+/* ===== 儲存（localStorage 可能被擋，全部包 try/catch） ===== */
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = load() || { cards:{}, dayOffset:0, daily:{}, voice:"", rate:0.85 };
+if(!S.mode) S.mode = "spell";
+if(!TEST) S.dayOffset = 0;   // 正式使用時一律用真實日期
+for(const c of Object.values(S.cards)) delete c.drawing;   // 舊版畫的圖已不使用
+// 請瀏覽器把資料標成「重要、不要自動清掉」（加到主畫面後效果最好）
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+
+/* ===== 日期 ===== */
+// 一律用「本地日期」：toISOString 是 UTC，台灣時間會差一天
+function fmt(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function today(){ const d=new Date(); d.setDate(d.getDate()+(S.dayOffset||0)); return fmt(d); }
+function addDays(iso,n){ const [y,m,dd]=iso.split("-").map(Number); return fmt(new Date(y,m-1,dd+n)); }
+function dayOf(t){ return S.daily[t] || (S.daily[t] = {newIds:[], done:[], quizIds:[]}); }
+
+/* ===== 今天的題目：複習 → 新字 → 抽考 ===== */
+let queue=[], cur=null, total=0, sessionDay="";
+function buildQueue(){
+  const t=today(); sessionDay=t;
+  const d=dayOf(t); d.quizIds=d.quizIds||[];
+  const W=id=>WORDS.find(w=>w.id===id);
+  // 1. 到期要複習的（最早到期的先，最多 REVIEW_CAP 個）
+  const rev = WORDS.filter(w=>{ const c=S.cards[w.id]; return c && !c.mastered && c.due<=t && !d.done.includes(w.id) && !d.newIds.includes(w.id); })
+                   .sort((a,b)=>S.cards[a.id].due.localeCompare(S.cards[b.id].due)).slice(0, REVIEW_CAP);
+  // 2. 今天的新字：照 WORDS 順序（同主題排在一起）拿
+  const limit = NEW_PER_DAY*(d.rounds||1);
+  for(const w of WORDS){ if(d.newIds.length>=limit) break; if(!S.cards[w.id] && !d.newIds.includes(w.id)) d.newIds.push(w.id); }
+  const nw = d.newIds.filter(id=>!d.done.includes(id) && !(S.cards[id] && S.cards[id].due>t)).map(W);
+  // 3. 抽考關：已學會的字，最久沒看到的先抽（每天抽一次）
+  if(!d.quizPicked){
+    const ms = WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].mastered).sort((a,b)=>(S.cards[a.id].last||"").localeCompare(S.cards[b.id].last||""));
+    d.quizIds = ms.slice(0, QUIZ_N).map(w=>w.id); d.quizPicked = true;
+  }
+  const qz = d.quizIds.filter(id=>!d.done.includes(id)).map(W);
+  const seen=new Set(); queue=[...rev, ...nw, ...qz].filter(w=>w && !seen.has(w.id) && seen.add(w.id));
+  total = queue.length + d.done.length;
+  save();
+}
+function checkDay(){ if(today()!==sessionDay){ buildQueue(); show(); } }   // 網頁開著過夜：回到畫面時換成今天
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkDay(); });
+window.addEventListener("focus", checkDay);
+window.addEventListener("pageshow", checkDay);
+
+/* ===== 畫面 ===== */
+const $=id=>document.getElementById(id);
+function stats(){
+  const d=dayOf(today());
+  $("sNew").textContent = d.newIds.filter(id=>d.done.includes(id)).length;
+  $("sNewMax").textContent = NEW_PER_DAY*(d.rounds||1);
+  $("sRev").textContent = queue.filter(w=>S.cards[w.id] && !d.newIds.includes(w.id) && !d.quizIds.includes(w.id)).length;
+  $("sLearn").textContent = WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].seen).length;
+  $("sDone").textContent = WORDS.filter(w=>S.cards[w.id]&&S.cards[w.id].mastered).length;
+  $("sAll").textContent = WORDS.length;
+  $("prog").style.width = total? (d.done.length/total*100)+"%" : "100%";
+}
+function picHtml(w){ return w.img ? `<img src="${w.img}" alt="">` : ""; }
+function show(){
+  stats();
+  if(!queue.length){ finish(); return; }
+  cur = queue[0];
+  const c = S.cards[cur.id], d=dayOf(today());
+  $("done").classList.add("hidden"); $("stage").classList.remove("hidden");
+  // 換下一張時直接回正面、不播翻轉動畫，避免先露出下一張的答案
+  const fl=$("flip"); fl.style.transition="none"; fl.classList.remove("back"); void fl.offsetWidth; fl.style.transition="";
+  const spell = S.mode==="spell";
+  fl.classList.toggle("spell", spell);
+  $("fMeaning").classList.toggle("hidden", spell); $("fSpell").classList.toggle("hidden", !spell);
+  $("spellRes").classList.add("hidden");
+  $("flipBtn").classList.toggle("hidden", spell); $("ans").classList.add("hidden");
+  $("spellRow").classList.toggle("hidden", !spell); $("nextBtn").classList.add("hidden");
+  checked=false; hintN=0;
+  const quiz = d.quizIds.includes(cur.id) && c && c.again!==today();
+  const again = c && c.again===today();
+  $("tagF").textContent = again ? "🔁 再練一次" : quiz ? "🏆 抽考關" : (!c || !c.seen) ? "🆕 新字" : "📅 複習";
+  $("tagF").className = "tag" + (again?"":quiz?" quiz":(!c||!c.seen)?" new":"");
+  $("topicF").textContent = cur.topic || "";
+  $("picF").innerHTML = picHtml(cur); $("picB").innerHTML = picHtml(cur);
+  $("wordF").textContent = cur.w; $("wordB").textContent = cur.w;
+  $("posB").textContent = cur.pos; $("zhB").textContent = cur.zh;
+  $("exEn").textContent = cur.en; $("exZh").textContent = cur.ct;
+  if(spell){
+    $("posF").textContent = cur.pos; $("zhF").textContent = cur.zh; renderLen();
+    const inp=$("spellIn"); inp.value=""; inp.disabled=false;
+    // 拼字模式不自動唸（會直接洩漏答案）
+  }else speak(cur.w);
+}
+let checked=false, hintN=0;
+function renderLen(){   // 字母格：每個字母一條底線，按提示會依序露出字母
+  $("lenF").textContent = [...cur.w].map((ch,i)=> ch===" " ? "\u00a0" : (i<hintN ? ch : "_")).join(" ");
+}
+function norm(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[’']/g,"'"); }
+// 用「最少修改步數」對齊她拼的和正確答案：對的綠色、錯的紅色、少打的「_」、多打的刪除線
+function diffHtml(typed, ans){
+  const a=[...typed], b=[...ans], n=a.length, m=b.length;
+  const D=Array.from({length:n+1},(_,i)=>Array.from({length:m+1},(_,j)=>i?(j?0:i):j));
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++)
+    D[i][j]=Math.min(D[i-1][j]+1, D[i][j-1]+1, D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  const out=[]; let i=n, j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){ out.push([a[i-1]===b[j-1]?"good":"bad", a[i-1]]); i--; j--; }
+    else if(j>0&&D[i][j]===D[i][j-1]+1){ out.push(["miss","_"]); j--; }
+    else { out.push(["extra", a[i-1]]); i--; }
+  }
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const cls={good:"good",bad:"bad",miss:"miss",extra:"bad x"};
+  const miss=out.filter(o=>o[0]==="miss").length, extra=out.filter(o=>o[0]==="extra").length;
+  let note=[]; if(miss) note.push(`少了 ${miss} 個字母`); if(extra) note.push(`多了 ${extra} 個字母`);
+  return out.reverse().map(([k,ch])=>`<span class="${cls[k]}">${esc(ch)}</span>`).join("") + (note.length?` <small>（${note.join("、")}）</small>`:"");
+}
+function check(){
+  if(checked || !cur) return;
+  const typed = norm($("spellIn").value);
+  if(!typed){ $("spellIn").focus(); return; }
+  const ans = norm(cur.w), ok = typed===ans;
+  checked = true; $("spellIn").disabled = true;
+  grade(ok, typed);
+  $("spellRes").classList.remove("hidden");
+  $("resTxt").textContent = ok ? (hintN? "✅ 拼對了！（有用提示，明天再考一次）" : "✅ 拼對了！好棒！") : "❌ 差一點點，你拼的是：";
+  $("resTxt").className = "result " + (ok?"ok":"no");
+  $("mine").innerHTML = ok ? "" : diffHtml(typed, ans);
+  $("mine").classList.toggle("hidden", ok);
+  $("flip").classList.add("back");
+  $("spellRow").classList.add("hidden"); $("nextBtn").classList.remove("hidden");
+  speak(cur.w);
+}
+function finish(){
+  $("stage").classList.add("hidden"); $("done").classList.remove("hidden");
+  const d=dayOf(today());
+  const rounds = d.rounds||1;
+  const lastRound = d.newIds.slice(NEW_PER_DAY*(rounds-1));
+  const perfect = lastRound.length>0 && lastRound.every(id=>!(d.wrong||[]).includes(id) && !(d.hinted||[]).includes(id));
+  const left = WORDS.some(w=>!S.cards[w.id]);
+  const canMore = perfect && rounds < 1+MAX_EXTRA && left;
+  const name=id=>(WORDS.find(w=>w.id===id)||{}).w;
+  const missed=lastRound.filter(id=>(d.wrong||[]).includes(id)).map(name);
+  const hinted=lastRound.filter(id=>!(d.wrong||[]).includes(id) && (d.hinted||[]).includes(id)).map(name);
+  let why="";
+  if(!perfect && lastRound.length){
+    const p=[]; if(missed.length) p.push(`拼錯過：${missed.join("、")}`); if(hinted.length) p.push(`用了提示：${hinted.join("、")}`);
+    why = `\n（這一輪 ${p.join("；")}。5 個都一次拼對、不用提示，就能再挑戰 5 個！）`;
+  }else if(perfect && rounds>=1+MAX_EXTRA) why="\n（今天的加碼已經用完囉）";
+  else if(perfect && !left) why="\n（單字都學過了，等新單字加進來）";
+  const qOk = d.quizIds.filter(id=>d.done.includes(id) && !(d.wrong||[]).includes(id)).length;
+  const qTxt = d.quizIds.length ? `\n🏆 抽考關：${d.quizIds.length} 個答對 ${qOk} 個` : "";
+  $("doneTxt").textContent = canMore
+    ? `這一輪 ${lastRound.length} 個新字全部一次答對，太厲害了！要不要再挑戰 ${NEW_PER_DAY} 個？` + qTxt
+    : `今天練了 ${d.done.length} 個字，明天再來！` + qTxt + why;
+  $("moreBtn").classList.toggle("hidden", !canMore);
+  stats();
+}
+function more(){ const d=dayOf(today()); d.rounds=(d.rounds||1)+1; save(); buildQueue(); show(); }
+function flip(){ $("flip").classList.add("back"); $("flipBtn").classList.add("hidden"); $("ans").classList.remove("hidden"); }
+
+/* ===== 記錄對錯 ===== */
+function grade(ok, typed){
+  const t=today(); const d=dayOf(t);
+  let c = S.cards[cur.id] || (S.cards[cur.id] = {box:0, due:t, seen:0, wrong:0});
+  c.seen++; c.last=t;
+  if(typed!==undefined){ (c.tries = c.tries||[]).push({d:t, typed, ok, hint:hintN}); if(c.tries.length>20) c.tries.shift(); }
+  if(!ok){ (d.wrong=d.wrong||[]); if(!d.wrong.includes(cur.id)) d.wrong.push(cur.id); }
+  if(hintN>0){ (d.hinted=d.hinted||[]); if(!d.hinted.includes(cur.id)) d.hinted.push(cur.id); }
+  queue.shift();
+  if(ok){
+    if(hintN>0){
+      // 靠提示拼對：不升級，明天再考一次（學會的字回到第 4 級）
+      if(c.mastered){ c.mastered=false; c.box=4; }
+      c.due = addDays(t, 1);
+    }else{
+      c.box = c.box===0 ? 1 : c.box+1;
+      if(c.box>5){ c.mastered=true; c.box=5; }
+      c.due = addDays(t, GAPS[Math.min(c.box,5)]);
+    }
+    if(!d.done.includes(cur.id)) d.done.push(cur.id);
+  }else{
+    c.wrong++; c.box=0; c.due=t; c.again=t; c.mastered=false;   // 回到起點，當天稍後再練一次
+    queue.splice(Math.min(2,queue.length),0,cur);
+  }
+  save();
+}
+function answer(ok){ grade(ok); show(); }
+
+/* ===== 發音：自動挑最自然的英文語音 ===== */
+const synth = window.speechSynthesis;
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
+function score(v){
+  let s=0;
+  if(/^en[-_]US/i.test(v.lang)) s+=20; else if(/^en/i.test(v.lang)) s+=10; else return -999;
+  if(/Natural/i.test(v.name)) s+=40;
+  if(/Premium/i.test(v.name)) s+=35;
+  if(/Enhanced|Neural/i.test(v.name)) s+=30;
+  if(/Google/i.test(v.name)) s+=25;
+  if(/Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan|Tom/i.test(v.name)) s+=10;
+  if(NOVELTY.test(v.name)) s-=60;
+  if(v.localService===false) s+=3;
+  return s;
+}
+let voices=[];
+function loadVoices(){
+  voices = (synth? synth.getVoices():[]).filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+  const sel=$("voiceSel"); sel.innerHTML="";
+  voices.forEach(v=>{ const o=document.createElement("option"); o.value=v.name; o.textContent=`${v.name}（${v.lang}）`; sel.appendChild(o); });
+  if(S.voice && voices.some(v=>v.name===S.voice)) sel.value=S.voice;
+  $("voiceInfo").textContent = voices.length ? `這台裝置有 ${voices.length} 種英文聲音，已自動選最自然的；也可以自己換。` : "這台裝置找不到英文語音。";
+}
+function pickVoice(){ return voices.find(v=>v.name===S.voice) || voices[0] || null; }
+function speak(text){
+  if(!synth) return;
+  try{
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang="en-US";
+    u.rate=Number(S.rate)||0.85;
+    window._utt=u;   // 留住參考，避免 Chrome 在播放中途把它回收掉
+    // 先停掉上一段再稍等一下才開始；cancel 後立刻 speak，開頭會被切掉
+    const busy = synth.speaking || synth.pending;
+    if(busy) synth.cancel();
+    clearTimeout(window._sayT);
+    window._sayT = setTimeout(()=>{ synth.resume(); synth.speak(u); }, busy ? 250 : 60);
+  }catch(e){}
+}
+if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+/* ===== 家長密碼 ===== */
+let pinStep="", pinFirst="", pinThen=null;
+function askPin(then){
+  pinThen=then; pinFirst="";
+  pinStep = S.pin ? "enter" : "new";
+  pinUI();
+  $("pinModal").classList.remove("hidden"); setTimeout(()=>$("pinIn").focus(),50);
+}
+function pinUI(){
+  const T={enter:["🔒 家長密碼","請輸入家長密碼"], new:["🔒 設定家長密碼","第一次使用，請設定 4～8 位數字的密碼（設定頁只有家長能進）"], again:["🔒 再輸入一次","請再輸入一次剛剛的密碼"]}[pinStep];
+  $("pinTitle").textContent=T[0]; $("pinTip").textContent=T[1]; $("pinIn").value=""; $("pinErr").textContent="";
+}
+$("pinOk").onclick=()=>{
+  const v=$("pinIn").value.trim();
+  if(pinStep==="enter"){
+    if(v===S.pin){ $("pinModal").classList.add("hidden"); pinThen&&pinThen(); }
+    else { $("pinErr").textContent="密碼不對喔"; $("pinIn").value=""; }
+  }else if(pinStep==="new"){
+    if(!/^\d{4,8}$/.test(v)){ $("pinErr").textContent="請輸入 4～8 位數字"; return; }
+    pinFirst=v; pinStep="again"; pinUI();
+  }else{
+    if(v!==pinFirst){ $("pinErr").textContent="兩次不一樣，請重新設定"; pinStep="new"; setTimeout(pinUI,900); return; }
+    S.pin=v; save(); $("pinModal").classList.add("hidden"); pinThen&&pinThen();
+  }
+};
+$("pinIn").addEventListener("keydown", e=>{ if(e.key==="Enter") $("pinOk").click(); });
+$("pinCancel").onclick=()=>$("pinModal").classList.add("hidden");
+$("pinChange").onclick=()=>{ $("setModal").classList.add("hidden"); delete S.pin; askPin(()=>{ alert("密碼已更新"); openSettings(); }); };
+
+/* ===== 設定 ===== */
+function renderTable(){
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const rows = WORDS.map(w=>{ const c=S.cards[w.id];
+    const st = !c ? "還沒學" : c.mastered ? "⭐ 學會了" : c.box===0 ? "🔁 再練" : `第 ${c.box} 級，${c.due} 複習`;
+    const lastWrong = c && c.tries ? (c.tries.filter(x=>!x.ok).slice(-1)[0]||{}).typed||"" : "";
+    return `<tr><td>${w.w}</td><td>${w.zh}</td><td>${st}</td><td>${c?c.wrong:0}</td><td>${esc(lastWrong)}</td></tr>`; }).join("");
+  $("wordTable").innerHTML = `<table class="words"><tr><th>單字</th><th>中文</th><th>狀態</th><th>答錯</th><th>最近拼錯</th></tr>${rows}</table>`;
+}
+function openSettings(){ $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
+$("testBox").classList.toggle("hidden", !TEST);
+$("setBtn").onclick=()=>askPin(openSettings);
+$("setClose").onclick=()=>$("setModal").classList.add("hidden");
+$("voiceSel").onchange=e=>{ S.voice=e.target.value; save(); speak("Hello! Nice to meet you."); };
+$("voiceTest").onclick=()=>speak("Hello! I like apples. Do you like them too?");
+$("rateSel").onchange=e=>{ S.rate=Number(e.target.value); save(); speak("This is my speed."); };
+$("nextDay").onclick=()=>{ S.dayOffset=(S.dayOffset||0)+1; save(); $("simDate").textContent=today(); buildQueue(); show(); renderTable(); };
+$("reset").onclick=()=>{ if(confirm("確定要清除全部進度嗎？")){ S={cards:{},dayOffset:0,daily:{},voice:S.voice,rate:S.rate,mode:S.mode,pin:S.pin}; save(); buildQueue(); show(); renderTable(); $("simDate").textContent=today(); } };
+
+/* ===== 按鈕 ===== */
+$("flipBtn").onclick=flip;
+$("flip").onclick=e=>{ if(e.target.closest("button")) return; if(S.mode==="spell") return; if(!$("flip").classList.contains("back")) flip(); };
+$("spellRow").addEventListener("submit", e=>{ e.preventDefault(); check(); });
+$("hintBtn").onclick=()=>{ if(hintN < cur.w.length-1){ hintN++; renderLen(); } $("spellIn").focus(); };
+$("sayAns").onclick=()=>speak(cur.w);
+$("nextBtn").onclick=()=>{ show(); if(S.mode==="spell") setTimeout(()=>{ try{$("spellIn").focus();}catch(e){} },50); };
+$("modeSel").onchange=e=>{ S.mode=e.target.value; save(); show(); };
+$("sayW").onclick=()=>speak(cur.w);
+$("sayS").onclick=()=>speak(cur.en);
+$("yesBtn").onclick=()=>answer(true);
+$("noBtn").onclick=()=>answer(false);
+$("moreBtn").onclick=more;
+$("parentMore").onclick=()=>{
+  if(!WORDS.some(w=>!S.cards[w.id] && !dayOf(today()).newIds.includes(w.id))){ alert("單字都已經學過了，沒有新字可以加。"); return; }
+  more(); $("setModal").classList.add("hidden");
+};
+
+buildQueue(); show();
+</script>
+</body>
+</html>
