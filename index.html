@@ -47,6 +47,9 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill:nth-child(2){background:var(--butter-soft);color:var(--butter-d)}
 .pill:nth-child(3){background:var(--lav-soft);color:var(--lav-d)}
 .pill:nth-child(4){background:var(--mint-soft);color:var(--mint-d)}
+.pill.popbtn{background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff;font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s);margin-left:auto}
+.popchoices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.popchoices button{min-width:96px;padding:16px 18px;font-size:20px}
 .progress{height:12px;background:#fff;border-radius:99px;overflow:hidden;margin-bottom:18px;box-shadow:inset 0 0 0 2px var(--line)}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));width:0;transition:width .4s;border-radius:99px}
 
@@ -162,6 +165,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="pill">要複習 <b id="sRev">0</b></div>
     <div class="pill">學過 <b id="sLearn">0</b></div>
     <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
+    <button class="pill popbtn" id="popOpen">📝 隨堂抽考</button>
   </div>
   <div class="progress"><i id="prog"></i></div>
 
@@ -221,6 +225,21 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   <div class="credit">圖片作者：Sergio Palao｜來源：ARASAAC（https://arasaac.org）｜授權：CC BY-NC-SA｜所有權：西班牙亞拉岡自治區政府</div>
 </div>
 
+<!-- 隨堂抽考 -->
+<div class="modal hidden" id="popModal">
+  <div class="sheet pinbox" style="max-width:440px">
+    <h3>📝 隨堂抽考</h3>
+    <p class="small">從學過的字隨機抽來考。答錯的字今天會再練一次；答對不影響原本的進度。</p>
+    <p id="popInfo" style="font-weight:800;margin:0"></p>
+    <div class="popchoices">
+      <button class="btn pri" data-pop="5">5 個</button>
+      <button class="btn pri" data-pop="10">10 個</button>
+      <button class="btn pri" data-pop="20">20 個</button>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" id="popCancel">先不要</button></div>
+  </div>
+</div>
+
 <!-- 家長密碼 -->
 <div class="modal hidden" id="pinModal">
   <div class="sheet pinbox" style="max-width:380px">
@@ -249,12 +268,6 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <hr>
     <h3>📋 單字進度</h3>
     <div id="wordTable"></div>
-    <hr>
-    <h3>📝 隨堂抽考</h3>
-    <p class="small">從「學過」的字隨機抽來考（不用等到學會）。答錯的字會回到起點、今天再練一次；答對不影響原本的進度。</p>
-    <div class="row"><select id="popN"><option value="5">抽 5 個</option><option value="10" selected>抽 10 個</option><option value="20">抽 20 個</option></select>
-      <button class="btn pri" id="popStart">開始抽考</button></div>
-    <p class="small" id="popInfo"></p>
     <hr>
     <h3>➕ 今天多給 5 個新字</h3>
     <p class="small">不管有沒有全部答對，由家長決定今天再加 5 個新字。</p>
@@ -353,9 +366,10 @@ window.addEventListener("pageshow", checkDay);
 const $=id=>document.getElementById(id);
 function stats(){
   const d=dayOf(today());
+  $("popOpen").classList.toggle("hidden", !!pop);   // 抽考進行中先藏起來
   $("sNew").textContent = d.newIds.filter(id=>d.done.includes(id)).length;
   $("sNewMax").textContent = NEW_PER_DAY*(d.rounds||1);
-  $("sRev").textContent = queue.filter(w=>S.cards[w.id] && !d.newIds.includes(w.id) && !d.quizIds.includes(w.id)).length;
+  if(!pop) $("sRev").textContent = queue.filter(w=>S.cards[w.id] && !d.newIds.includes(w.id) && !d.quizIds.includes(w.id)).length;
   $("sLearn").textContent = WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].seen).length;
   $("sDone").textContent = WORDS.filter(w=>S.cards[w.id]&&S.cards[w.id].mastered).length;
   $("sAll").textContent = WORDS.length;
@@ -593,7 +607,7 @@ function renderTable(){
     return `<tr><td>${w.w}</td><td>${w.zh}</td><td>${st}</td><td>${c?c.wrong:0}</td><td>${esc(lastWrong)}</td></tr>`; }).join("");
   $("wordTable").innerHTML = `<table class="words"><tr><th>單字</th><th>中文</th><th>狀態</th><th>答錯</th><th>最近拼錯</th></tr>${rows}</table>`;
 }
-function openSettings(){ $("popInfo").textContent=`目前學過 ${learnedIds().length} 個字可以抽。`; $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){$("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
@@ -617,7 +631,20 @@ $("yesBtn").onclick=()=>answer(true);
 $("noBtn").onclick=()=>answer(false);
 $("moreBtn").onclick=more;
 $("backBtn").onclick=popEnd;
-$("popStart").onclick=()=>{ if(popStart(Number($("popN").value))) $("setModal").classList.add("hidden"); };
+$("popOpen").onclick=()=>{
+  const n=learnedIds().length;
+  if(!n){ alert("還沒有學過的字，先練幾天再來抽考吧！"); return; }
+  $("popInfo").textContent=`目前學過 ${n} 個字可以抽`;
+  // 學過的字不夠時：只留一個「全部 n 個」，更大的選項藏起來
+  let allShown=false;
+  document.querySelectorAll("[data-pop]").forEach(b=>{ const k=Number(b.dataset.pop);
+    if(k<=n){ b.classList.remove("hidden"); b.textContent=`${k} 個`; }
+    else if(!allShown && n>0 && ![5,10,20].includes(n)){ allShown=true; b.classList.remove("hidden"); b.textContent=`全部 ${n} 個`; }
+    else b.classList.add("hidden"); });
+  $("popModal").classList.remove("hidden");
+};
+document.querySelectorAll("[data-pop]").forEach(b=>b.onclick=()=>{ $("popModal").classList.add("hidden"); popStart(Number(b.dataset.pop)); });
+$("popCancel").onclick=()=>$("popModal").classList.add("hidden");
 $("parentMore").onclick=()=>{
   if(!WORDS.some(w=>!S.cards[w.id] && !dayOf(today()).newIds.includes(w.id))){ alert("單字都已經學過了，沒有新字可以加。"); return; }
   more(); $("setModal").classList.add("hidden");
