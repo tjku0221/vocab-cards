@@ -191,6 +191,55 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
 .cmnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .cmnav .btn{flex:1}
 
+.bcols,.bL,.bR,.cmL,.cmR{display:flex;flex-direction:column;align-items:center;width:100%}
+.cmL,.cmR{width:100%}
+/* ===== iPad 橫放（以 iPad Pro 11 吋 1194×834 為準；Safari 扣掉網址列約剩 1194×740）=====
+   打字時螢幕鍵盤會占掉下半部，所以卡片壓低、左圖右字，輸入框緊接在卡片下面 */
+@media (orientation:landscape) and (min-width:900px){
+  .app{max-width:1100px;padding:10px 28px}
+  header{margin-bottom:6px}
+  header h1{font-size:22px} header h1 .logo{width:36px;height:36px;font-size:17px}
+  .iconbtn{width:44px;height:44px;font-size:20px}
+  .bar{margin-bottom:8px;gap:8px}
+  .pill{padding:6px 14px;font-size:15px}
+  .progress{margin-bottom:10px;height:10px}
+  .stage{justify-content:flex-start}
+  .flip,.flip.spell{max-width:1040px;width:100%;aspect-ratio:auto;max-height:none;height:clamp(270px,40vh,340px)}
+  .face{flex-direction:row;gap:44px;padding:22px 34px}
+  .face .pic,.flip.spell .pic{width:clamp(200px,27vh,260px);margin:0}
+  #fSpell,#fMeaning{display:flex;flex-direction:column;align-items:center;min-width:300px}
+  #fSpell.hidden,#fMeaning.hidden{display:none}
+  .lenhint{font-size:34px;margin:8px 0 18px}
+  .face.b,.flip.spell .face.b{flex-direction:column;justify-content:center;padding:16px 30px;gap:6px}
+  .flip.back,.flip.spell.back{height:clamp(330px,52vh,420px)}   /* 答完鍵盤收起來了，背面可以高一點 */
+  .bcols{flex-direction:row;align-items:center;gap:30px}
+  .bL{flex:0 0 40%}
+  .bR{flex:1}
+  .b .ex,.flip.spell .b .ex{margin-top:0}
+  .ex .en{font-size:22px}
+  .flip.spell .picB{width:110px}
+  .b .word{font-size:46px}
+  .spellrow,.flipbtn,.answers{max-width:1040px}
+  .spellrow{margin-top:12px}
+  .flipbtn{margin-top:12px;padding:15px}
+  /* 今天要考／完成畫面：清單排兩欄 */
+  .home,.done{max-width:1040px;margin-left:auto;margin-right:auto;width:100%}
+  .done{padding:18px 24px;margin-top:6px}
+  .done .big{font-size:34px;display:inline-block;vertical-align:middle} .done h2{font-size:24px;margin:0 0 0 8px;display:inline-block;vertical-align:middle}
+  .done p{margin:6px 0}
+  .pvlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .home{padding:18px 24px}
+  .home .flipbtn,.tmrbox .flipbtn{max-width:420px}
+  .tmrbox{margin-top:12px;padding-top:12px}
+  /* 整張卡：左右兩欄 */
+  .sheet.wcard{max-width:900px}
+  .cmbody{flex-direction:row;align-items:center;gap:28px}
+  .cmL{flex:0 0 42%} .cmR{flex:1}
+  .cmbody .picB{width:150px}
+  .cmbody .ex{margin-top:0}
+  .modal .sheet{max-height:94vh}
+}
+
 /* 完成畫面 */
 .done{text-align:center;padding:30px 20px;background:#fff;border-radius:32px;box-shadow:var(--shadow);margin-top:20px}
 .done .big{font-size:84px}
@@ -240,6 +289,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
     <button class="pill libbtn" id="libOpen" style="margin-left:auto">📖 字庫</button>
     <button class="pill popbtn" id="popOpen" style="margin-left:0">📝 隨堂抽考</button>
+    <button class="pill popbtn hidden" id="popQuit" style="margin-left:0">✕ 結束抽考</button>
   </div>
   <div class="progress"><i id="prog"></i></div>
 
@@ -265,14 +315,20 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
           <div class="result" id="resTxt"></div>
           <div class="mine" id="mine"></div>
         </div>
-        <div class="picB" id="picB"></div>
-        <div class="word" id="wordB"></div>
-        <div class="kk" id="kkB"></div>
-        <div><span class="pos" id="posB"></span> <span class="zhinline" id="zhB"></span></div>
-        <div class="forms" id="formsB"></div>
-        <div class="ex">
-          <div class="en"><span id="exEn"></span><button class="say" id="sayS">🔊</button></div>
-          <div class="ct" id="exZh"></div>
+        <div class="bcols">
+          <div class="bL">
+            <div class="picB" id="picB"></div>
+            <div class="word" id="wordB"></div>
+            <div class="kk" id="kkB"></div>
+            <div><span class="pos" id="posB"></span> <span class="zhinline" id="zhB"></span></div>
+            <div class="forms" id="formsB"></div>
+          </div>
+          <div class="bR">
+            <div class="ex">
+              <div class="en"><span id="exEn"></span><button class="say" id="sayS">🔊</button></div>
+              <div class="ct" id="exZh"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -302,7 +358,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <h2>今天完成了！</h2>
     <p id="doneTxt"></p>
     <button class="flipbtn hidden" id="moreBtn" style="max-width:420px">🚀 再預習 5 個！</button>
-    <button class="flipbtn hidden" id="backBtn" style="max-width:420px">↩️ 回到今天的練習</button>
+    <button class="flipbtn hidden" id="backBtn" style="max-width:420px">↩️ 回到主畫面</button>
     <div class="tmrbox hidden" id="tmrBox">
       <h3>📌 明天要考</h3>
       <div class="pvlist" id="tmrList"></div>
@@ -375,13 +431,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="row"><label for="voiceSel">發音聲音：</label></div>
     <div class="row"><select id="voiceSel"></select><button class="btn" id="voiceTest">🔊 試聽</button></div>
     <p class="small" id="voiceInfo"></p>
-    <div class="row"><label for="modeSel">練習方式：</label>
-      <select id="modeSel"><option value="spell">看中文 → 說英文 → 打字拼</option><option value="meaning">看英文 → 想中文</option></select></div>
     <div class="row"><label>說話速度：</label>
       <select id="rateSel"><option value="0.7">慢</option><option value="0.85">稍慢</option><option value="1">正常</option></select></div>
-    <hr>
-    <h3>📋 單字進度</h3>
-    <div id="wordTable"></div>
     <hr>
     <h3>➕ 今天多預習 5 個</h3>
     <p class="small">不管考試有沒有全部一次就過，由家長決定今天再多預習 5 個字（明天一起考）。</p>
@@ -438,7 +489,7 @@ function save(){ try{
   localStorage.setItem(KEY, JSON.stringify(S));
 }catch(e){} }
 let S = load() || { cards:{}, dayOffset:0, daily:{}, voice:"", rate:0.85 };
-if(!S.mode) S.mode = "spell";
+S.mode = "spell";   // 考試一律「看圖＋聽聲音 → 拼字」（舊的「看英文想中文」已拿掉）
 if(!S.stars) S.stars = {};   // 星星收藏 {id:true}
 if(!S.pv) S.pv = {};         // 預習中的字 {id: 預習日期}
 lastSaved = JSON.stringify(Object.assign({}, S, {updatedAt:0})); loadedAt = S.updatedAt||0;
@@ -501,7 +552,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function stats(){
   const d=dayOf(today());
-  $("popOpen").classList.toggle("hidden", !!pop);   // 抽考進行中先藏起來
+  $("popOpen").classList.toggle("hidden", !!pop);   // 抽考進行中先藏起來，改顯示「結束抽考」
+  $("popQuit").classList.toggle("hidden", !pop);
   const pend=testPending(d);
   $("sNewLbl").textContent = pend ? "今天要考" : "明天要考";
   $("sNew").textContent = pend ? d.testIds.filter(id=>!d.done.includes(id) && S.pv[id]!==undefined).length : tomorrowIds().length;
@@ -915,23 +967,15 @@ $("pinCancel").onclick=()=>$("pinModal").classList.add("hidden");
 $("pinChange").onclick=()=>{ $("setModal").classList.add("hidden"); delete S.pin; askPin(()=>{ alert("密碼已更新"); openSettings(); }); };
 
 /* ===== 設定 ===== */
-function renderTable(){
-  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const rows = WORDS.map(w=>{ const c=S.cards[w.id];
-    const st = S.pv[w.id]!==undefined ? `📌 預習中（${S.pv[w.id]} 預習）` : !c ? "還沒學" : c.mastered ? "⭐ 學會了" : c.box===0 ? "🔁 再練" : `第 ${c.box} 級，${c.due} 複習`;
-    const lastWrong = c && c.tries ? (c.tries.filter(x=>!x.ok).slice(-1)[0]||{}).typed||"" : "";
-    return `<tr><td>${w.w}</td><td>${w.zh}</td><td>${st}</td><td>${c?c.wrong:0}</td><td>${esc(lastWrong)}</td></tr>`; }).join("");
-  $("wordTable").innerHTML = `<table class="words"><tr><th>單字</th><th>中文</th><th>狀態</th><th>答錯</th><th>最近拼錯</th></tr>${rows}</table>`;
-}
-function openSettings(){ renderSync(); $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){ renderSync(); $("simDate").textContent=today(); $("rateSel").value=String(S.rate);  loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
 $("voiceSel").onchange=e=>{ S.voice=e.target.value; save(); speak("Hello! Nice to meet you."); };
 $("voiceTest").onclick=()=>speak("Hello! I like apples. Do you like them too?");
 $("rateSel").onchange=e=>{ S.rate=Number(e.target.value); save(); speak("This is my speed."); };
-$("nextDay").onclick=()=>{ S.dayOffset=(S.dayOffset||0)+1; save(); $("simDate").textContent=today(); buildQueue(); show(); renderTable(); };
-$("reset").onclick=()=>{ if(confirm("確定要清除全部進度嗎？")){ S={cards:{},dayOffset:0,daily:{},stars:{},pv:{},voice:S.voice,rate:S.rate,mode:S.mode,pin:S.pin}; save(); buildQueue(); show(); renderTable(); $("simDate").textContent=today(); } };
+$("nextDay").onclick=()=>{ S.dayOffset=(S.dayOffset||0)+1; save(); $("simDate").textContent=today(); buildQueue(); show(); };
+$("reset").onclick=()=>{ if(confirm("確定要清除全部進度嗎？")){ S={cards:{},dayOffset:0,daily:{},stars:{},pv:{},voice:S.voice,rate:S.rate,mode:S.mode,pin:S.pin}; save(); buildQueue(); show(); $("simDate").textContent=today(); } };
 
 /* ===== 按鈕 ===== */
 $("flipBtn").onclick=flip;
@@ -942,13 +986,13 @@ $("startTest").onclick=()=>{ const d=dayOf(today()); d.testStarted=true; save();
 /* 清單點一個字＝打開整張卡；🔊 只唸 */
 let cm={ids:[], i:0};
 function cardHtml(w){
-  return `<div class="picB">${picHtml(w)}</div>
+  return `<div class="cmL"><div class="picB">${picHtml(w)}</div>
     <div class="word">${esc(w.w)}</div>
     <div class="kk">${w.kk?esc("["+w.kk+"]"):""}</div>
     <div><span class="pos">${esc(w.pos)}</span> <span class="zhinline">${esc(w.zh)}</span></div>
     ${w.forms?`<div class="forms">變化：${esc(w.forms)}</div>`:""}
-    <div class="cmacc"><button class="say" data-say="${w.id}" data-acc="us">🔊 美</button><button class="say" data-say="${w.id}" data-acc="uk">🔊 英</button></div>
-    <div class="ex"><div class="en"><span>${markEx(w)}</span><button class="say" data-sayex="${w.id}">🔊</button></div><div class="ct">${esc(w.ct)}</div></div>`;
+    <div class="cmacc"><button class="say" data-say="${w.id}" data-acc="us">🔊 美</button><button class="say" data-say="${w.id}" data-acc="uk">🔊 英</button></div></div>
+    <div class="cmR"><div class="ex"><div class="en"><span>${markEx(w)}</span><button class="say" data-sayex="${w.id}">🔊</button></div><div class="ct">${esc(w.ct)}</div></div></div>`;
 }
 function cmShow(){
   const w=W(cm.ids[cm.i]); if(!w) return;
@@ -978,13 +1022,13 @@ $("cmBody").addEventListener("click", e=>{
 $("hintBtn").onclick=()=>{ if(hintN < cur.w.length-1){ hintN++; renderLen(); } $("spellIn").focus(); };
 $("sayAns").onclick=()=>speak(cur.w);
 $("nextBtn").onclick=()=>{ show(); if(S.mode==="spell" || kind==="try") setTimeout(()=>{ try{$("spellIn").focus();}catch(e){} },50); };
-$("modeSel").onchange=e=>{ S.mode=e.target.value; save(); show(); };
 $("sayW").onclick=()=>speak(cur.w);
 $("sayS").onclick=()=>speak(cur.en);
 $("yesBtn").onclick=()=>answer(true);
 $("noBtn").onclick=()=>answer(false);
 $("moreBtn").onclick=more;
 $("backBtn").onclick=popEnd;
+$("popQuit").onclick=()=>{ if(!pop) return; if(pop.ok.length+pop.ng.length===0 || confirm("要結束這次隨堂抽考嗎？已經考過的字照樣記錄。")) popEnd(); };
 $("popOpen").onclick=()=>{
   const n=learnedIds().length;
   if(!n){ alert("還沒有學過的字，先練幾天再來抽考吧！"); return; }
@@ -1054,7 +1098,7 @@ async function pushNow(){
 function adopt(data){   // 改用雲端的進度（保留這台的聲音、密碼）
   S=Object.assign({}, data, {voice:S.voice, pin:S.pin, dayOffset:0});
   for(const k of ["cards","daily","stars","pv"]) if(!S[k]) S[k]={};
-  if(!S.mode) S.mode="spell"; if(!S.rate) S.rate=0.85;
+  S.mode="spell"; if(!S.rate) S.rate=0.85;
   lastSaved=JSON.stringify(Object.assign({}, S, {updatedAt:0}));
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
   clearTimeout(pushT); dirty=false;
