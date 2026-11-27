@@ -53,7 +53,8 @@ function kkWord(phs) {
       else if (stress[k] === "2" && stress[k + 1] !== "1") mark = "ˏ";
     }
     const isLast = k === nuclei.length - 1;
-    let txt = seg.map((p, j) => /\d/.test(p) ? vowel(p.replace(/\d/, stress[k]), isLast && j === seg.length - 1, phs[starts[k] + j + 1] === "R") : C[p]).join("");
+    let txt = seg.map((p, j) => /^ER0$/.test(p.replace(/\d/, stress[k] || "0")) && /\d/.test(phs[starts[k] + j + 1] || "") ? "ər"   // er 後面接母音：寫成 ər（history、camera）
+      : /\d/.test(p) ? vowel(p.replace(/\d/, stress[k]), isLast && j === seg.length - 1, phs[starts[k] + j + 1] === "R") : C[p]).join("");
     // 字尾成音節子音：-əl → l̩；t/d 後的 -ən → n̩
     if (isLast && nuclei.length > 1 && seg.length >= 3 && /əlz?$/.test(txt)) txt = txt.replace(/əl(z?)$/, "l̩$1");
     if (isLast && nuclei.length > 1) txt = txt.replace(/^([td])əd$/, "$1ɪd").replace(/^(s|z|ʃ|tʃ|dʒ)əz$/, "$1ɪz");   // excited、glasses
@@ -77,6 +78,10 @@ const OVERRIDE = {
   "giraffe": "dʒəˋræf",
   "february": "ˋfɛbrʊˏɛrɪ",
   "january": "ˋdʒænjʊˏɛrɪ",
+  "sometimes": "ˋsʌmˏtaɪmz",
+  "usually": "ˋjuʒʊəlɪ",
+  "kangaroo": "ˏkæŋgəˋru",
+  "toothbrush": "ˋtuθˏbrʌʃ",
 };
 const file = path.join(__dirname, "..", "words.js");
 let src = fs.readFileSync(file, "utf8");
