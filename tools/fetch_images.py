@@ -1,0 +1,69 @@
+"""幫還沒有圖的單字到 ARASAAC 找圖、下載到 img/<slug>.png，並把候選圖記到 img_candidates.json（給換圖檢查頁用）。
+
+用法（在 repo 根目錄）：python3 tools/fetch_images.py
+- 單字從 words.js 讀（用 node 解析）；已經有 img/<slug>.png 或標了 noimg 的字會跳過
+- ARASAAC 圖片伺服器會擋 Python urllib（403），所以一律用 curl
+- 搜尋用英式說法比較找得到，QUERY 裡放替代關鍵字（依序試）
+- 挑圖：關鍵字完全相同 > 開頭相同；排除 sex／violence；schematic（線稿）扣分
+- 找不到圖的字會列出來，再決定要換關鍵字或標 noimg
+"""
+import json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUERY = {
+    "fall": ["autumn"], "soccer": ["football", "soccer"], "truck": ["truck", "lorry"], "subway": ["underground", "metro", "subway"],
+    "airplane": ["plane", "aeroplane", "airplane"], "motorcycle": ["motorbike", "motorcycle"], "store": ["shop", "store"],
+    "chef": ["cook", "chef"], "police officer": ["police officer", "policeman", "police"], "fridge": ["fridge", "refrigerator"],
+    "cereal": ["cereal", "cereals"], "hot dog": ["hot dog", "hotdog"], "ice cream": ["ice cream", "ice-cream"],
+    "grape": ["grapes", "grape"], "chopsticks": ["chopsticks"], "candy": ["sweet", "candy"], "cookie": ["biscuit", "cookie"],
+    "rainy": ["rainy", "rain"], "cloudy": ["cloudy", "cloud"], "windy": ["windy", "wind"], "snowy": ["snowy", "snow"],
+    "post office": ["post office"], "firefighter": ["firefighter", "fireman"], "mail carrier": ["postman"],
+}
+CAND_N = 8
+
+def slug(w): return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", w.lower()))
+
+def curl_json(url):
+    r = subprocess.run(["curl", "-s", "--max-time", "20", url], capture_output=True, text=True)
+    try: return json.loads(r.stdout)
+    except Exception: return []
+
+def search(q):
+    d = curl_json("https://api.arasaac.org/api/pictograms/en/search/" + q.replace(" ", "%20"))
+    if not isinstance(d, list): return []
+    out = []
+    for i, p in enumerate(d):
+        if p.get("sex") or p.get("violence"): continue
+        kws = [str(k.get("keyword", "")).lower() for k in p.get("keywords", [])]
+        s = 0
+        if q.lower() in kws: s += 100
+        elif any(k.startswith(q.lower()) for k in kws): s += 40
+        if p.get("schematic"): s -= 30
+        s -= i  # 搜尋結果原本的順序
+        out.append((s, p["_id"]))
+    return [pid for s, pid in sorted(out, reverse=True)]
+
+def main():
+    words = json.loads(subprocess.run(["node", "-e", "global.window={};require('./words.js');console.log(JSON.stringify(window.WORD_DATA))"],
+                                      cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    cpath = os.path.join(ROOT, "img_candidates.json")
+    cands = json.load(open(cpath, encoding="utf-8")) if os.path.exists(cpath) else {}
+    missing = []
+    for w in words:
+        if w.get("noimg"): continue
+        sl = slug(w["w"]); dest = os.path.join(ROOT, "img", sl + ".png")
+        if os.path.exists(dest): continue
+        ids = []
+        for q in QUERY.get(w["w"].lower(), [w["w"].lower()]):
+            for pid in search(q):
+                if pid not in ids: ids.append(pid)
+            if len(ids) >= CAND_N: break
+        if not ids: missing.append(w["w"]); continue
+        cands[w["w"]] = ids[:CAND_N]
+        subprocess.run(["curl", "-s", "--max-time", "30", "-o", dest, f"https://static.arasaac.org/pictograms/{ids[0]}/{ids[0]}_500.png"], check=False)
+        print("ok", w["w"], ids[0], flush=True)
+    json.dump(cands, open(cpath, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("找不到圖：" + ("、".join(missing) if missing else "無"))
+
+if __name__ == "__main__":
+    main()

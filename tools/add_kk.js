@@ -38,6 +38,12 @@ function kkWord(phs) {
     starts.push(s);
   }
   const stress = nuclei.map(i => phs[i].match(/\d/)[0]);
+  // 只留最後一個主重音（前面的改成次重音，如 engineer、seventeen）；主重音後面的次重音不標（如 tomato、hospital）
+  const lastP = stress.lastIndexOf("1");
+  for (let k = 0; k < stress.length; k++) {
+    if (stress[k] === "1" && k < lastP) stress[k] = "2";
+    else if (stress[k] === "2" && k > lastP && lastP >= 0) stress[k] = "0";
+  }
   let out = "";
   for (let k = 0; k < nuclei.length; k++) {
     const seg = phs.slice(starts[k], k + 1 < nuclei.length ? starts[k + 1] : phs.length);
@@ -47,7 +53,7 @@ function kkWord(phs) {
       else if (stress[k] === "2" && stress[k + 1] !== "1") mark = "ˏ";
     }
     const isLast = k === nuclei.length - 1;
-    let txt = seg.map((p, j) => /\d/.test(p) ? vowel(p, isLast && j === seg.length - 1, phs[starts[k] + j + 1] === "R") : C[p]).join("");
+    let txt = seg.map((p, j) => /\d/.test(p) ? vowel(p.replace(/\d/, stress[k]), isLast && j === seg.length - 1, phs[starts[k] + j + 1] === "R") : C[p]).join("");
     // 字尾成音節子音：-əl → l̩；t/d 後的 -ən → n̩
     if (isLast && nuclei.length > 1 && seg.length >= 3 && /əlz?$/.test(txt)) txt = txt.replace(/əl(z?)$/, "l̩$1");
     if (isLast && nuclei.length > 1) txt = txt.replace(/^([td])əd$/, "$1ɪd").replace(/^(s|z|ʃ|tʃ|dʒ)əz$/, "$1ɪz");   // excited、glasses
@@ -66,6 +72,11 @@ const OVERRIDE = {
   "tomorrow": "təˋmɑro",
   "rabbit": "ˋræbɪt",
   "jacket": "ˋdʒækɪt",
+  "library": "ˋlaɪˏbrɛrɪ",
+  "restaurant": "ˋrɛstərənt",
+  "giraffe": "dʒəˋræf",
+  "february": "ˋfɛbrʊˏɛrɪ",
+  "january": "ˋdʒænjʊˏɛrɪ",
 };
 const file = path.join(__dirname, "..", "words.js");
 let src = fs.readFileSync(file, "utf8");
