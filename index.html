@@ -418,7 +418,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="big">🌟</div>
     <h2>今天完成了！</h2>
     <p id="doneTxt"></p>
-    <button class="flipbtn hidden" id="moreBtn" style="max-width:420px">🚀 再預習 5 個！</button>
+    <button class="flipbtn hidden" id="moreBtn" style="max-width:420px">🚀 再預習 3 個！</button>
     <button class="flipbtn hidden" id="backBtn" style="max-width:420px">↩️ 回到主畫面</button>
     <div class="tmrbox hidden" id="tmrBox">
       <h3>📌 明天要考</h3>
@@ -506,8 +506,13 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="row"><label>說話速度：</label>
       <select id="rateSel"><option value="0.7">慢</option><option value="0.85">稍慢</option><option value="1">正常</option></select></div>
     <hr>
-    <h3>➕ 今天多預習 3 個</h3>
-    <p class="small">不管考試有沒有全部一次就過，由家長決定今天再多預習 3 個字（明天一起考）。</p>
+    <h3>📅 每天預習幾個字</h3>
+    <div class="row"><label for="perDaySel">每天預習：</label>
+      <select id="perDaySel"><option value="3">3 個</option><option value="5">5 個</option><option value="7">7 個</option><option value="10">10 個</option></select></div>
+    <p class="small">今天預習幾個，明天就考幾個。今天改多：馬上補預習；改少：今天已預習的照留，明天照考，後天起才變少。每個學習者各自設定。</p>
+    <hr>
+    <h3 id="parentMoreH">➕ 今天多預習 3 個</h3>
+    <p class="small" id="parentMoreP">不管考試有沒有全部一次就過，由家長決定今天再多預習 3 個字（明天一起考）。</p>
     <div class="row"><button class="btn" id="parentMore">今天再預習 3 個</button></div>
     <hr>
     <h3>🔒 家長密碼</h3>
@@ -528,7 +533,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     </div>
     <hr>
     <h3>🗑 重新開始</h3>
-    <p class="small">清掉這台的全部練習紀錄（學過的字、預習、收藏、我會了），有連雲端的話雲端也會一起歸零。聲音、說話速度和家長密碼會保留。清掉後無法復原。</p>
+    <p class="small">清掉這台的全部練習紀錄（學過的字、預習、收藏、我會了），有連雲端的話雲端也會一起歸零。聲音、說話速度、每天預習字數和家長密碼會保留。清掉後無法復原。</p>
     <div class="row"><button class="btn warn" id="reset">🗑 清除全部進度</button></div>
     <div id="testBox">
     <hr>
@@ -547,8 +552,9 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
 /* ===== 單字資料：在 words.js（window.WORD_DATA），這裡補上 id 與圖片路徑 ===== */
 const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const WORDS = (window.WORD_DATA||[]).map(w=>({...w, id:slug(w.w), img: w.noimg ? "" : "img/"+slug(w.w)+".png"}));
-const NEW_PER_DAY = 3;    // 每天預習幾個新字（隔天考）；2026-11-27 媽媽決定從 5 個改成 3 個
-const MAX_EXTRA = 2;      // 考試全部一次就過（沒錯、沒用提示），可以再多預習 NEW_PER_DAY 個；一天最多加碼 2 輪
+const PER_DAY_OPTS = [3,5,7,10];   // 每天預習幾個新字（隔天考）：家長在設定頁選，預設 3（2026-11-27 媽媽決定）；2026-11-28 改成可選
+function perDay(){ return PER_DAY_OPTS.includes(S.perDay) ? S.perDay : 3; }   // 存在進度裡，每個學習者各自一份、跟著雲端走
+const MAX_EXTRA = 2;      // 考試全部一次就過（沒錯、沒用提示），可以再多預習 perDay() 個；一天最多加碼 2 輪
 const PV_TRY_MAX = 15;    // 預習時一直遇到本來就會的字，一輪最多試幾個就停
 const GAPS = [0, 1, 2, 4, 8, 16];   // 第 1～5 級答對後，隔幾天再出現；第 5 級再答對＝學會
 const REVIEW_CAP = 20;    // 一天最多複習幾個，其餘延到隔天（避免幾天沒練後一次堆太多）
@@ -584,7 +590,7 @@ function dayOf(t){ return S.daily[t] || (S.daily[t] = {done:[], quizIds:[]}); }
 
 /* ===== 今天的流程：考昨天預習的字 → 複習 → 抽考 → 預習明天要考的字 =====
    S.pv = {字: 預習日期}：預習中、還沒考過關的字。日期比今天早＝今天要考。
-   考試一次就拼對（沒提示）＝過關，開始照「隔越久才複習」排；沒過關的字留下來（日期改成今天），明天再考，占明天 NEW_PER_DAY 個的名額。 */
+   考試一次就拼對（沒提示）＝過關，開始照「隔越久才複習」排；沒過關的字留下來（日期改成今天），明天再考，占明天 perDay() 個的名額（調低字數時，沒過的字比新字數多就全部照考、不出新字）。 */
 let queue=[], cur=null, kind="card", total=0, sessionDay="";
 let pop=null;   // 隨堂抽考進行中：{ids, ok:[], ng:[]}
 const W=id=>WORDS.find(w=>w.id===id);
@@ -610,8 +616,9 @@ function buildQueue(){
 }
 function testPending(d){ return d.testIds.some(id=>!d.done.includes(id) && S.pv[id]!==undefined); }
 function tomorrowIds(){ const t=today(); return WORDS.filter(w=>S.pv[w.id]===t).map(w=>w.id); }
-// 今天要預習幾個新字：每天 NEW_PER_DAY 個（加碼一輪再 NEW_PER_DAY 個），扣掉考沒過、留到明天再考的字
-function previewTarget(d){ const t=today(); const carry=d.testIds.filter(id=>S.pv[id]===t).length; return Math.max(0, NEW_PER_DAY*(d.rounds||1) - carry); }
+// 今天要預習幾個新字：每天 perDay() 個（加碼一輪再 perDay() 個），扣掉考沒過、留到明天再考的字。
+// 中途調高會馬上補；調低時已預習的字照留（previewCount 已超過就不再出新字）
+function previewTarget(d){ const t=today(); const carry=d.testIds.filter(id=>S.pv[id]===t).length; return Math.max(0, perDay()*(d.rounds||1) - carry); }
 function previewCount(d){ return d.pvNew.filter(id=>S.pv[id]!==undefined).length; }
 function nextPreview(){
   const d=dayOf(today());
@@ -862,14 +869,14 @@ function finish(){
     if(!WORDS.some(w=>!S.cards[w.id] && S.pv[w.id]===undefined)) lines.push("（單字都學過了，等新單字加進來）");
     else lines.push(`（今天試了 ${d.pvTried} 個字，好多你都會了！只預習了 ${previewCount(d)} 個）`);
   }
-  // 加碼：昨天預習的字今天全部一次就過，可以再預習 NEW_PER_DAY 個（一天最多加碼 2 輪）
+  // 加碼：昨天預習的字今天全部一次就過，可以再預習 perDay() 個（一天最多加碼 2 輪）
   const perfect = d.testIds.length>0 && d.testIds.every(id=>S.pv[id]===undefined && !d.pvFail.includes(id));
   const left = WORDS.some(w=>!S.cards[w.id] && S.pv[w.id]===undefined);
   const canMore = perfect && rounds < 1+MAX_EXTRA && left;
-  if(canMore) lines.unshift(`今天的考試全部一次就過，太厲害了！要不要再多預習 ${NEW_PER_DAY} 個？`);
+  if(canMore) lines.unshift(`今天的考試全部一次就過，太厲害了！要不要再多預習 ${perDay()} 個？`);
   else if(perfect && rounds>=1+MAX_EXTRA) lines.push("（今天的加碼已經用完囉）");
   $("doneTxt").textContent = lines.join("\n") || "今天完成了，明天再來！";
-  $("moreBtn").classList.toggle("hidden", !canMore); $("moreBtn").textContent=`🚀 再預習 ${NEW_PER_DAY} 個！`;
+  $("moreBtn").classList.toggle("hidden", !canMore); $("moreBtn").textContent=`🚀 再預習 ${perDay()} 個！`;
   $("backBtn").classList.add("hidden");
   const ids=tomorrowIds();
   $("tmrBox").classList.toggle("hidden", !ids.length);
@@ -1091,19 +1098,29 @@ $("pinCancel").onclick=()=>$("pinModal").classList.add("hidden");
 $("pinChange").onclick=()=>{ $("setModal").classList.add("hidden"); delete S.pin; askPin(()=>{ alert("密碼已更新"); openSettings(); }); };
 
 /* ===== 設定 ===== */
-function openSettings(){ renderSync(); $("whoIn").value=LEARNER; $("kbSel").value = kbOn() ? "screen" : "system"; $("simDate").textContent=today(); $("rateSel").value=String(S.rate);  loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){ renderSync(); $("whoIn").value=LEARNER; $("kbSel").value = kbOn() ? "screen" : "system"; $("simDate").textContent=today(); $("rateSel").value=String(S.rate); renderPerDay();  loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
 $("voiceSel").onchange=e=>{ S.voice=e.target.value; save(); speak("Hello! Nice to meet you."); };
 $("voiceTest").onclick=()=>speak("Hello! I like apples. Do you like them too?");
 $("rateSel").onchange=e=>{ S.rate=Number(e.target.value); save(); speak("This is my speed."); };
+function renderPerDay(){
+  const n=perDay(); $("perDaySel").value=String(n);
+  $("parentMoreH").textContent=`➕ 今天多預習 ${n} 個`;
+  $("parentMoreP").textContent=`不管考試有沒有全部一次就過，由家長決定今天再多預習 ${n} 個字（明天一起考）。`;
+  $("parentMore").textContent=`今天再預習 ${n} 個`;
+}
+$("perDaySel").onchange=e=>{
+  S.perDay=Number(e.target.value); save(); renderPerDay();
+  if(!pop){ buildQueue(); show(); }   // 調高時馬上可以補預習
+};
 $("nextDay").onclick=()=>{ S.dayOffset=(S.dayOffset||0)+1; save(); $("simDate").textContent=today(); buildQueue(); show(); };
 $("reset").onclick=()=>{
   if(!confirm("確定要清除全部練習紀錄嗎？\n學過的字、預習、收藏、我會了都會清掉，無法復原。")) return;
   if(!TEST && !confirm("再確認一次：真的要清除嗎？" + (SY.token ? "\n雲端的進度也會一起歸零。" : ""))) return;
   pop=null;
-  S={cards:{},dayOffset:TEST?(S.dayOffset||0):0,daily:{},stars:{},pv:{},voice:S.voice,rate:S.rate,mode:"spell",pin:S.pin,kb:S.kb};
+  S={cards:{},dayOffset:TEST?(S.dayOffset||0):0,daily:{},stars:{},pv:{},voice:S.voice,rate:S.rate,mode:"spell",pin:S.pin,kb:S.kb,perDay:S.perDay};
   save(); if(syOn() && pulled){ dirty=false; pushNow(); }   // 馬上把空白進度存到雲端，免得舊紀錄被別台載回來
   buildQueue(); show(); $("simDate").textContent=today();
   if(!TEST){ $("setModal").classList.add("hidden"); alert("已經清除，從第一天重新開始！"); }
