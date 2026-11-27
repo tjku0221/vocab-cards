@@ -46,6 +46,7 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill:nth-child(1){background:var(--pink-soft);color:var(--pink-d)}
 .pvpill{font-family:inherit;box-shadow:var(--shadow-s)}
 .pill{white-space:nowrap}
+.who{font-size:15px;font-weight:800;color:var(--lav-d);background:var(--lav-soft);border-radius:99px;padding:4px 12px;letter-spacing:0}
 /* iPad 直放（834 寬）：上方 6 個按鈕擠在同一行，隨堂抽考放在字庫旁邊 */
 @media (min-width:700px) and (orientation:portrait){
   .bar{flex-wrap:nowrap;gap:7px}
@@ -331,7 +332,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
 <body>
 <div class="app">
   <header>
-    <h1><span class="logo">✿</span>每日單字卡</h1>
+    <h1><span class="logo">✿</span>每日單字卡<span class="who hidden" id="who"></span></h1>
     <button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button>
   </header>
   <div class="bar">
@@ -511,6 +512,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <hr>
     <h3>☁️ 雲端存進度</h3>
     <p class="small">把進度自動存到你的 GitHub 私人倉庫。換平板時，在新平板輸入同一把鑰匙就能接上。</p>
+    <div class="row"><label for="whoIn">學習者名字：</label><input id="whoIn" class="libsearch" style="flex:1;min-width:0" maxlength="20" autocomplete="off" placeholder="例如：媽媽（可空白）"><button class="btn" id="whoSave">儲存</button></div>
+    <p class="small">每個名字在雲端各存一份進度，同一把鑰匙就能用。小朋友的 iPad 一直用的是「空白」那一份，不用填。</p>
     <div id="syncSet">
       <div class="row"><input id="syncTok" class="libsearch" style="flex:1;min-width:0" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="貼上 GitHub 鑰匙（github_pat_ 開頭）"><button class="btn pri" id="syncSave">連線</button></div>
     </div>
@@ -1086,7 +1089,7 @@ $("pinCancel").onclick=()=>$("pinModal").classList.add("hidden");
 $("pinChange").onclick=()=>{ $("setModal").classList.add("hidden"); delete S.pin; askPin(()=>{ alert("密碼已更新"); openSettings(); }); };
 
 /* ===== 設定 ===== */
-function openSettings(){ renderSync(); $("kbSel").value = kbOn() ? "screen" : "system"; $("simDate").textContent=today(); $("rateSel").value=String(S.rate);  loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){ renderSync(); $("whoIn").value=LEARNER; $("kbSel").value = kbOn() ? "screen" : "system"; $("simDate").textContent=today(); $("rateSel").value=String(S.rate);  loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
@@ -1201,7 +1204,13 @@ $("parentMore").onclick=()=>{
    鑰匙（GitHub fine-grained token，只能改這一個私人 repo）由家長在設定頁輸入，只存在這台裝置，不寫在程式裡。
    有改動就在幾秒後自動存；打開網頁、切回來時，如果雲端比這台新（別台裝置練過），就改用雲端的進度。
    測試模式（?test）一律不連雲端，避免把測試資料存上去。 */
-var SYNC_KEY="vocabCards.sync", SYNC_REPO="tjku0221/vocab-progress", SYNC_PATH="progress.json";
+var SYNC_KEY="vocabCards.sync", SYNC_REPO="tjku0221/vocab-progress";
+// 學習者名字：每台裝置自己設定；空白＝原本的 progress.json（小朋友的 iPad），有名字＝progress-名字.json
+var LEARNER_KEY="vocabCards.learner";
+var LEARNER=(function(){ try{ return localStorage.getItem(LEARNER_KEY)||""; }catch(e){ return ""; } })();
+function syncPath(){ return LEARNER ? "progress-"+LEARNER+".json" : "progress.json"; }
+function whoName(){ return LEARNER || "預設（空白）"; }
+function renderWho(){ $("who").textContent = LEARNER ? "・"+LEARNER : ""; $("who").classList.toggle("hidden", !LEARNER); }
 var SY=(function(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY))||{}; }catch(e){ return {}; } })();
 var pushT=null, pushing=false, pushAgain=false, pulled=false, dirty=false, lastPull=0;
 function sySave(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); }catch(e){} }
@@ -1209,7 +1218,7 @@ function syOn(){ return !TEST && !!SY.token; }
 function b64e(s){ return btoa(unescape(encodeURIComponent(s))); }
 function b64d(s){ return decodeURIComponent(escape(atob(String(s).replace(/\s/g,"")))); }
 function gh(method, body){
-  return fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_PATH}` + (method==="GET" ? "?t="+Date.now() : ""), {
+  return fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${encodeURIComponent(syncPath())}` + (method==="GET" ? "?t="+Date.now() : ""), {
     method, cache:"no-store",
     headers: Object.assign({Authorization:"Bearer "+SY.token, Accept:"application/vnd.github+json"}, body?{"Content-Type":"application/json"}:{}),
     body: body ? JSON.stringify(body) : undefined });
@@ -1272,21 +1281,40 @@ function renderSync(){
   $("syncOnBox").classList.toggle("hidden", !SY.token || TEST);
   $("syncInfo").textContent = TEST ? "測試模式（網址有 ?test）不會連到雲端。"
     : !SY.token ? "還沒設定：進度只存在這台裝置。"
-    : (SY.err ? "⚠️ " + SY.err + "｜" : "✅ 已連線｜") + "上次存到雲端：" + fmtTime(SY.last);
+    : (SY.err ? "⚠️ " + SY.err + "｜" : "✅ 已連線｜") + "上次存到雲端：" + fmtTime(SY.last) + "｜存在：" + syncPath();
 }
 $("syncSave").onclick=async()=>{
   const tok=$("syncTok").value.trim();
   if(!/^(github_pat_|ghp_)\w+$/.test(tok)){ alert("鑰匙格式不對，應該是 github_pat_ 開頭的一長串英數字。"); return; }
   SY={token:tok}; $("syncInfo").textContent="連線中…";
   try{
-    const rm=await pullRemote(); SY.sha=rm.sha; pulled=true; sySave(); $("syncTok").value="";
-    if(rm.data){
-      const n=Object.values(rm.data.cards||{}).filter(c=>c.seen).length;
-      if(confirm(`雲端已經有進度（學過 ${n} 個字，最後更新 ${fmtTime(rm.data.updatedAt)}）。\n\n按「確定」：改用雲端的進度（換新平板時選這個）\n按「取消」：用這台的進度蓋掉雲端`)){ adopt(rm.data); loadedAt=rm.data.updatedAt||0; }
-      else await pushNow();
-    }else await pushNow();
-    renderSync(); if(!SY.err) alert("連線成功！之後進度會自動存到雲端。");
+    await connectCheck(); $("syncTok").value="";
+    if(!SY.err) alert(`連線成功！之後「${whoName()}」的進度會自動存到雲端。`);
   }catch(e){ SY={}; sySave(); renderSync(); alert("連線失敗："+(e.message||"網路連不上")+"\n請確認鑰匙有勾選 vocab-progress 的 Contents 讀寫權限。"); }
+};
+// 連線或換名字時：雲端已經有這個人的進度就問要不要用；沒有就把這台的存上去
+async function connectCheck(){
+  SY.sha=null; pulled=false;
+  const rm=await pullRemote(); SY.sha=rm.sha; pulled=true; sySave();
+  if(rm.data){
+    const n=Object.values(rm.data.cards||{}).filter(c=>c.seen).length;
+    if(confirm(`雲端已經有「${whoName()}」的進度（學過 ${n} 個字，最後更新 ${fmtTime(rm.data.updatedAt)}）。\n\n按「確定」：改用雲端的進度（換新裝置時選這個）\n按「取消」：用這台的進度蓋掉雲端`)){ adopt(rm.data); loadedAt=rm.data.updatedAt||0; }
+    else await pushNow();
+  }else await pushNow();
+  renderSync();
+}
+$("whoSave").onclick=async()=>{
+  const v=$("whoIn").value.trim().replace(/[\/\\:*?"<>|#%\s]+/g,"").slice(0,20);
+  $("whoIn").value=v;
+  if(v===LEARNER){ alert("名字沒有改變。"); return; }
+  if(!confirm(v ? `這台裝置的學習者改成「${v}」？` : "這台裝置改回預設（空白）？")) return;
+  LEARNER=v; try{ localStorage.setItem(LEARNER_KEY, v); }catch(e){}
+  renderWho();
+  if(syOn()){
+    $("syncInfo").textContent="連線中…";
+    try{ await connectCheck(); alert(`已改成「${whoName()}」，進度存在雲端的 ${syncPath()}。`); }
+    catch(e){ SY.err=e.message||"網路連不上"; sySave(); renderSync(); alert("已改名，但雲端連不上："+SY.err); }
+  }else alert(`已改成「${whoName()}」。連上雲端後會存到 ${syncPath()}。`);
 };
 $("syncNow").onclick=()=>{ dirty=false; pushNow(); };
 $("syncLoad").onclick=async()=>{
@@ -1297,7 +1325,7 @@ $("syncLoad").onclick=async()=>{
 $("syncOff").onclick=()=>{ if(confirm("要停用雲端存進度嗎？（雲端上已存的資料不會被刪掉；這台裝置會忘記鑰匙）")){ SY={}; sySave(); renderSync(); } };
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden){ if(syOn() && pulled) pushNow(); } else syncPull(); });
 
-kbBuild(); buildQueue(); show(); renderSync(); syncPull(true);
+kbBuild(); renderWho(); buildQueue(); show(); renderSync(); syncPull(true);
 </script>
 </body>
 </html>
