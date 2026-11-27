@@ -48,6 +48,44 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill:nth-child(3){background:var(--lav-soft);color:var(--lav-d)}
 .pill:nth-child(4){background:var(--mint-soft);color:var(--mint-d)}
 .pill.popbtn{background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff;font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s);margin-left:auto}
+.pill.libbtn{background:var(--pink-soft);color:var(--pink-d);font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s)}
+/* 字庫 */
+.lib{max-width:720px;padding:0;display:flex;flex-direction:column;height:92vh}
+.lib .sheethead{position:static;margin:0;padding:16px 18px 10px}
+.libtools{padding:10px 18px;display:flex;flex-direction:column;gap:8px;border-bottom:2px dashed var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:7px 14px;font-size:15px;font-weight:800;background:#fff;color:var(--lav-d);box-shadow:inset 0 0 0 2px var(--lav)}
+.chip.on{background:var(--lav-d);color:#fff;box-shadow:none}
+.libsearch{font-family:inherit;font-size:17px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);color:var(--ink);-webkit-user-select:text;user-select:text}
+.libsearch:focus{outline:none;border-color:var(--lav)}
+.liblist{flex:1;overflow-y:auto;padding:4px 10px}
+.liblist::-webkit-scrollbar{width:10px}.liblist::-webkit-scrollbar-thumb{background:var(--lav);border-radius:99px;border:3px solid #fff}.liblist::-webkit-scrollbar-button{display:none;height:0}
+.libtopic{font-size:14px;font-weight:900;color:var(--muted);padding:12px 8px 4px}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.lv0{background:#D9D2E3}.lv1{background:var(--pink-d)}.lv2{background:#E8B83A}.lv3{background:var(--lav-d)}.lv4{background:var(--mint-d)}
+.lword{flex:1;min-width:0}
+.lword b{font-size:21px;font-weight:900;display:block;letter-spacing:.3px}
+.lword span{font-size:14px;color:var(--muted)}
+.flag{width:40px;height:40px;border-radius:50%;background:var(--lav-soft);font-size:13px;font-weight:900;color:var(--lav-d);flex:none}
+.star{width:40px;height:40px;border-radius:50%;background:transparent;font-size:24px;color:#D9D2E3;flex:none}
+.star.on{color:#F2B705}
+.known{border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800;background:var(--mint-soft);color:var(--mint-d);flex:none;white-space:nowrap}
+.known.on{background:var(--mint-d);color:#fff}
+.lword span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){
+  .lrow{gap:6px;padding:9px 4px}
+  .lword b{font-size:18px}
+  .flag,.star{width:34px;height:34px}
+  .star{font-size:21px}
+  .known{padding:6px 8px;font-size:12px}
+  .libtools,.libfoot{padding-left:12px;padding-right:12px}
+}
+.libfoot{padding:12px 18px;border-top:2px dashed var(--line)}
+.libfoot .flipbtn{margin:0;max-width:none;padding:15px;font-size:19px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .popchoices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .popchoices button{min-width:96px;padding:16px 18px;font-size:20px}
 .progress{height:12px;background:#fff;border-radius:99px;overflow:hidden;margin-bottom:18px;box-shadow:inset 0 0 0 2px var(--line)}
@@ -165,7 +203,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="pill">要複習 <b id="sRev">0</b></div>
     <div class="pill">學過 <b id="sLearn">0</b></div>
     <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
-    <button class="pill popbtn" id="popOpen">📝 隨堂抽考</button>
+    <button class="pill libbtn" id="libOpen" style="margin-left:auto">📖 字庫</button>
+    <button class="pill popbtn" id="popOpen" style="margin-left:0">📝 隨堂抽考</button>
   </div>
   <div class="progress"><i id="prog"></i></div>
 
@@ -223,6 +262,21 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <button class="flipbtn hidden" id="backBtn" style="max-width:420px">↩️ 回到今天的練習</button>
   </div>
   <div class="credit">圖片作者：Sergio Palao｜來源：ARASAAC（https://arasaac.org）｜授權：CC BY-NC-SA｜所有權：西班牙亞拉岡自治區政府</div>
+</div>
+
+<!-- 字庫 -->
+<div class="modal hidden" id="libModal">
+  <div class="sheet lib">
+    <div class="sheethead"><h3>📖 字庫 <small id="libCount" style="font-size:15px;color:var(--muted)"></small></h3><button class="xbtn" id="libX" aria-label="關閉">✕</button></div>
+    <div class="libtools">
+      <input class="libsearch" id="libQ" type="search" placeholder="搜尋英文或中文" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <div class="chips" id="libFilter"></div>
+      <div class="chips" id="libSort"></div>
+      <div class="legend"><span><i class="lv0"></i>還沒學</span><span><i class="lv1"></i>要再練</span><span><i class="lv2"></i>學習中</span><span><i class="lv3"></i>快學會</span><span><i class="lv4"></i>學會了</span></div>
+    </div>
+    <div class="liblist" id="libList"></div>
+    <div class="libfoot"><button class="flipbtn" id="libReview">📝 複習這些字</button></div>
+  </div>
 </div>
 
 <!-- 隨堂抽考 -->
@@ -288,26 +342,11 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   </div>
 </div>
 
+<script src="words.js"></script>
 <script>
-/* ===== 單字資料（試用版；來源：教育部國民中小學英語參考字彙。例句自編。圖：ARASAAC） =====
-   同一主題的字排在一起，每天的新字依序從同一個主題拿 */
-const WORDS = [
-  {id:"apple",  w:"apple",  topic:"食物飲料", pos:"名詞",   zh:"蘋果",   img:"img/apple.png",   en:"I eat an apple every morning.",   ct:"我每天早上吃一顆蘋果。"},
-  {id:"banana", w:"banana", topic:"食物飲料", pos:"名詞",   zh:"香蕉",   img:"img/banana.png",  en:"Monkeys like bananas.",          ct:"猴子喜歡香蕉。"},
-  {id:"eat",    w:"eat",    topic:"食物飲料", pos:"動詞",   zh:"吃",     img:"img/eat.png",     en:"What do you want to eat?",       ct:"你想吃什麼？"},
-  {id:"drink",  w:"drink",  topic:"食物飲料", pos:"動詞",   zh:"喝",     img:"img/drink.png",   en:"I drink milk at breakfast.",     ct:"我早餐喝牛奶。"},
-  {id:"water",  w:"water",  topic:"食物飲料", pos:"名詞",   zh:"水",     img:"img/water.png",   en:"Can I have some water, please?", ct:"可以給我一點水嗎？"},
-  {id:"school", w:"school", topic:"學校",     pos:"名詞",   zh:"學校",   img:"img/school.png",  en:"I go to school by bus.",         ct:"我搭公車去上學。"},
-  {id:"teacher",w:"teacher",topic:"學校",     pos:"名詞",   zh:"老師",   img:"img/teacher.png", en:"My teacher is very nice.",       ct:"我的老師人很好。"},
-  {id:"book",   w:"book",   topic:"學校",     pos:"名詞",   zh:"書",     img:"img/book.png",    en:"Can I read your book?",          ct:"我可以看你的書嗎？"},
-  {id:"pen",    w:"pen",    topic:"學校",     pos:"名詞",   zh:"筆",     img:"img/pen.png",     en:"May I use your pen?",            ct:"我可以用你的筆嗎？"},
-  {id:"friend", w:"friend", topic:"學校",     pos:"名詞",   zh:"朋友",   img:"img/friend.png",  en:"She is my best friend.",         ct:"她是我最好的朋友。"},
-  {id:"happy",  w:"happy",  topic:"心情與動作", pos:"形容詞", zh:"快樂的", img:"img/happy.png",   en:"I am happy to see you.",         ct:"見到你我很開心。"},
-  {id:"sad",    w:"sad",    topic:"心情與動作", pos:"形容詞", zh:"難過的", img:"img/sad.png",     en:"Why are you sad?",               ct:"你為什麼難過？"},
-  {id:"like",   w:"like",   topic:"心情與動作", pos:"動詞",   zh:"喜歡",   img:"img/like.png",    en:"Do you like dogs?",              ct:"你喜歡狗嗎？"},
-  {id:"run",    w:"run",    topic:"心情與動作", pos:"動詞",   zh:"跑",     img:"img/run.png",     en:"Let's run to the park!",         ct:"我們跑去公園吧！"},
-  {id:"big",    w:"big",    topic:"心情與動作", pos:"形容詞", zh:"大的",   img:"img/big.png",     en:"The elephant is very big.",      ct:"這隻大象非常大。"}
-];
+/* ===== 單字資料：在 words.js（window.WORD_DATA），這裡補上 id 與圖片路徑 ===== */
+const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const WORDS = (window.WORD_DATA||[]).map(w=>({...w, id:slug(w.w), img: w.noimg ? "" : "img/"+slug(w.w)+".png"}));
 const NEW_PER_DAY = 5;
 const MAX_EXTRA = 2;      // 一輪 5 個新字全部一次答對（沒錯、沒用提示），可以再來 5 個；一天最多加碼 2 輪
 const GAPS = [0, 1, 2, 4, 8, 16];   // 第 1～5 級答對後，隔幾天再出現；第 5 級再答對＝學會
@@ -321,6 +360,7 @@ function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || null; }cat
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 let S = load() || { cards:{}, dayOffset:0, daily:{}, voice:"", rate:0.85 };
 if(!S.mode) S.mode = "spell";
+if(!S.stars) S.stars = {};   // 星星收藏 {id:true}
 if(!TEST) S.dayOffset = 0;   // 正式使用時一律用真實日期
 for(const c of Object.values(S.cards)) delete c.drawing;   // 舊版畫的圖已不使用
 // 請瀏覽器把資料標成「重要、不要自動清掉」（加到主畫面後效果最好）
@@ -473,8 +513,8 @@ function finish(){
 }
 /* ===== 隨堂抽考 ===== */
 function learnedIds(){ return WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].seen).map(w=>w.id); }
-function popStart(n){
-  const ids=learnedIds();
+function popStart(n, only){
+  const ids = only ? only.slice() : learnedIds();
   if(!ids.length){ alert("還沒有學過的字，先練幾天再來抽考吧！"); return false; }
   for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
   pop={ids:ids.slice(0,n), ok:[], ng:[]};
@@ -497,10 +537,11 @@ function flip(){ $("flip").classList.add("back"); $("flipBtn").classList.add("hi
 function grade(ok, typed){
   const t=today(); const d=dayOf(t);
   if(pop){   // 隨堂抽考：答對不動進度；答錯回到起點、今天再練
-    const c=S.cards[cur.id]; c.last=t;
+    const isNew = !S.cards[cur.id];
+    const c=S.cards[cur.id] || (S.cards[cur.id]={box:0, due:t, seen:0, wrong:0}); c.last=t; c.seen=(c.seen||0)+1;
     if(typed!==undefined){ (c.tries=c.tries||[]).push({d:t, typed, ok, hint:hintN, pop:1}); if(c.tries.length>20) c.tries.shift(); }
     queue.shift();
-    if(ok && !hintN) pop.ok.push(cur.id);
+    if(ok && !hintN){ pop.ok.push(cur.id); if(isNew){ c.box=1; c.due=addDays(t,1); } }
     else { pop.ng.push(cur.id); c.wrong+= ok?0:1; c.box=0; c.due=t; c.again=t; c.mastered=false; d.done=d.done.filter(x=>x!==cur.id); }
     save(); return;
   }
@@ -552,12 +593,15 @@ function loadVoices(){
   if(S.voice && voices.some(v=>v.name===S.voice)) sel.value=S.voice;
   $("voiceInfo").textContent = voices.length ? `這台裝置有 ${voices.length} 種英文聲音，已自動選最自然的；也可以自己換。` : "這台裝置找不到英文語音。";
 }
-function pickVoice(){ return voices.find(v=>v.name===S.voice) || voices[0] || null; }
-function speak(text){
+function pickVoice(acc){
+  if(acc==="uk"){ const gb=voices.filter(v=>/^en[-_]GB/i.test(v.lang)); return gb[0] || voices[0] || null; }
+  return voices.find(v=>v.name===S.voice) || voices.find(v=>/^en[-_]US/i.test(v.lang)) || voices[0] || null;
+}
+function speak(text, acc){
   if(!synth) return;
   try{
     const u=new SpeechSynthesisUtterance(text);
-    const v=pickVoice(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang="en-US";
+    const v=pickVoice(acc); if(v){ u.voice=v; u.lang=v.lang; } else u.lang = acc==="uk" ? "en-GB" : "en-US";
     u.rate=Number(S.rate)||0.85;
     window._utt=u;   // 留住參考，避免 Chrome 在播放中途把它回收掉
     // 先停掉上一段再稍等一下才開始；cancel 後立刻 speak，開頭會被切掉
@@ -568,6 +612,78 @@ function speak(text){
   }catch(e){}
 }
 if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; }
+
+/* ===== 字庫 ===== */
+let lib={filter:"all", sort:"topic", q:""};
+function level(w){   // 熟練度：0 還沒學、1 要再練、2 學習中、3 快學會、4 學會了
+  const c=S.cards[w.id]; if(!c || !c.seen) return c&&c.known ? 4 : 0;
+  if(c.mastered || c.known) return 4; if(c.box===0) return 1; if(c.box<=2) return 2; return 3;
+}
+const FILTERS=[["all","全部"],["star","⭐ 收藏"],["learn","學過的"],["new","還沒學"],["weak","要再練"]];
+const SORTS=[["topic","主題"],["az","A → Z"],["za","Z → A"],["lo","熟練度：沒印象 → 熟練"],["hi","熟練度：熟練 → 沒印象"]];
+function libWords(){
+  const q=lib.q.trim().toLowerCase();
+  let L=WORDS.filter(w=>{
+    if(q && !(w.w.toLowerCase().includes(q) || w.zh.includes(q))) return false;
+    const lv=level(w);
+    if(lib.filter==="star") return !!S.stars[w.id];
+    if(lib.filter==="learn") return lv>0;
+    if(lib.filter==="new") return lv===0;
+    if(lib.filter==="weak") return lv===1 || (S.cards[w.id] && S.cards[w.id].wrong>=2 && lv<4);
+    if(WORDS.some(x=>x.topic===lib.filter)) return w.topic===lib.filter;
+    return true;
+  });
+  const by={az:(a,b)=>a.w.localeCompare(b.w), za:(a,b)=>b.w.localeCompare(a.w), lo:(a,b)=>level(a)-level(b)||a.w.localeCompare(b.w), hi:(a,b)=>level(b)-level(a)||a.w.localeCompare(b.w)}[lib.sort];
+  if(by) L=L.slice().sort(by);
+  return L;
+}
+function renderLib(){
+  const topics=[...new Set(WORDS.map(w=>w.topic))];
+  $("libFilter").innerHTML=[...FILTERS, ...topics.map(t=>[t,t])].map(([k,n])=>`<button class="chip ${lib.filter===k?"on":""}" data-lf="${k}">${n}</button>`).join("");
+  $("libSort").innerHTML=SORTS.map(([k,n])=>`<button class="chip ${lib.sort===k?"on":""}" data-ls="${k}">${n}</button>`).join("");
+  const L=libWords();
+  $("libCount").textContent=`${L.length} 個單字`;
+  let html="", topic="";
+  for(const w of L){
+    if(lib.sort==="topic" && w.topic!==topic){ topic=w.topic; html+=`<div class="libtopic">${topic}</div>`; }
+    const c=S.cards[w.id], lv=level(w), known=!!(c&&c.known);
+    html+=`<div class="lrow"><span class="dot lv${lv}"></span>
+      <div class="lword"><b>${w.w}</b><span>${w.pos}｜${w.zh}</span></div>
+      <button class="flag" data-say="${w.id}" data-acc="us" aria-label="美式發音">美</button>
+      <button class="flag" data-say="${w.id}" data-acc="uk" aria-label="英式發音">英</button>
+      <button class="star ${S.stars[w.id]?"on":""}" data-star="${w.id}" aria-label="收藏">${S.stars[w.id]?"★":"☆"}</button>
+      <button class="known ${known?"on":""}" data-known="${w.id}">${known?"✓ 會了":"我會了"}</button></div>`;
+  }
+  $("libList").innerHTML = html || `<p style="text-align:center;color:var(--muted);padding:30px">${lib.filter==="star"?"還沒有收藏的字，按 ☆ 就能收藏":"沒有符合的字"}</p>`;
+  $("libReview").textContent = L.length ? `📝 複習這些字（抽 ${Math.min(L.length,20)} 個）` : "📝 複習這些字";
+}
+function setKnown(id, on){
+  const t=today();
+  if(on){
+    const c=S.cards[id] || (S.cards[id]={box:0, due:t, seen:0, wrong:0});
+    c.known=true; c.mastered=true; c.box=5; c.due=addDays(t,30); c.last=c.last||t;
+    const d=dayOf(t); d.newIds=d.newIds.filter(x=>x!==id || d.done.includes(x));   // 今天還沒練到的新字就換掉
+  }else{
+    const c=S.cards[id]; if(c){ delete c.known; if(!c.seen) delete S.cards[id]; else { c.mastered=false; c.box=Math.min(c.box,3); c.due=t; } }
+  }
+  save();
+}
+$("libOpen").onclick=()=>{ renderLib(); $("libModal").classList.remove("hidden"); };
+$("libX").onclick=()=>{ $("libModal").classList.add("hidden"); if(!pop){ buildQueue(); show(); } };
+$("libQ").addEventListener("input", e=>{ lib.q=e.target.value; renderLib(); });
+$("libModal").addEventListener("click", e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.lf){ lib.filter=t.dataset.lf; renderLib(); }
+  else if(t.dataset.ls){ lib.sort=t.dataset.ls; renderLib(); }
+  else if(t.dataset.say){ const w=WORDS.find(x=>x.id===t.dataset.say); speak(w.w, t.dataset.acc); }
+  else if(t.dataset.star){ const id=t.dataset.star; if(S.stars[id]) delete S.stars[id]; else S.stars[id]=true; save(); renderLib(); }
+  else if(t.dataset.known){ const id=t.dataset.known; setKnown(id, !(S.cards[id]&&S.cards[id].known)); renderLib(); }
+});
+$("libReview").onclick=()=>{
+  const L=libWords(); if(!L.length) return;
+  $("libModal").classList.add("hidden");
+  popStart(20, L.map(w=>w.id));
+};
 
 /* ===== 家長密碼 ===== */
 let pinStep="", pinFirst="", pinThen=null;

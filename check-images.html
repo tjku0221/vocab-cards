@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>單字圖片檢查</title>
+<style>
+:root{--bg:#F6F0FB;--ink:#4A3B5C;--muted:#9A8CAB;--line:#EDE3F5;--lav:#C3B0EC;--lav-d:#8B6FCB;--lav-soft:#F0E9FC;--pink-d:#D2668F;--pink-soft:#FDECF3;--butter-soft:#FFF7DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;padding:12px 16px;border-bottom:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:20px;margin:0}
+header p{margin:0;font-size:14px;color:var(--muted);flex-basis:100%}
+button{font-family:inherit;border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;background:var(--lav-soft);color:var(--lav-d)}
+button.pri{background:var(--lav-d);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:18px;margin:22px 0 8px}
+.row{background:#fff;border-radius:18px;padding:12px;margin:8px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row.changed{outline:3px solid var(--pink-d)}
+.who{width:130px;flex:none}
+.who b{font-size:20px;display:block}
+.who span{color:var(--muted);font-size:14px}
+.cands{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.cands img{width:84px;height:84px;object-fit:contain;background:var(--butter-soft);border-radius:12px;border:3px solid transparent;cursor:pointer;padding:4px}
+.cands img.on{border-color:var(--lav-d);background:#fff}
+.cands .none{width:84px;height:84px;border-radius:12px;border:3px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted);cursor:pointer;text-align:center}
+.cands .none.on{border-color:var(--lav-d);border-style:solid;color:var(--lav-d)}
+textarea{width:100%;height:120px;font-size:14px;border-radius:12px;border:2px solid var(--line);padding:8px}
+#out{display:none;margin-top:8px;flex-basis:100%}
+</style>
+</head>
+<body>
+<header>
+  <h1>🖼️ 單字圖片檢查</h1>
+  <span id="cnt"></span>
+  <button class="pri" id="copy">完成，產生換圖清單</button>
+  <button id="only">只看換過的</button>
+  <p>每個字第一張（紫框）是目前用的圖。覺得不合適就點另一張；都不合適就點「不要圖」。換過的字會變粉紅框。選好後按「產生換圖清單」，把清單貼給 Claude 就會幫你換。</p>
+  <div id="out"><textarea id="txt" readonly></textarea></div>
+</header>
+<main id="list"></main>
+<script src="words.js"></script>
+<script>const WORDS = window.WORD_DATA;</script>
+<script>
+const KEY="vocabImgPick.v1";
+let pick={}; try{ pick=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(pick)); }catch(e){} };
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let C={}, onlyChanged=false;
+fetch("img_candidates.json").then(r=>r.json()).then(j=>{ C=j; render(); });
+function cur(w){ return w in pick ? pick[w] : (C[w]||[])[0] ?? 0; }
+function render(){
+  const L=document.getElementById("list"); L.innerHTML=""; let topic="", changed=0;
+  for(const w of WORDS){
+    const ids=C[w.w]||[], now=cur(w.w), isCh = (w.w in pick) && pick[w.w]!==(ids[0]??0);
+    if(isCh) changed++;
+    if(onlyChanged && !isCh) continue;
+    if(w.topic!==topic){ topic=w.topic; const h=document.createElement("h2"); h.textContent=topic; L.appendChild(h); }
+    const row=document.createElement("div"); row.className="row"+(isCh?" changed":"");
+    row.innerHTML=`<div class="who"><b>${esc(w.w)}</b><span>${esc(w.zh)}</span></div><div class="cands">`+
+      ids.map(i=>`<img loading="lazy" data-w="${esc(w.w)}" data-i="${i}" class="${i===now?'on':''}" src="https://static.arasaac.org/pictograms/${i}/${i}_300.png" alt="">`).join("")+
+      `<div class="none ${now===0?'on':''}" data-w="${esc(w.w)}" data-i="0">不要圖<br>只顯示字</div></div>`;
+    L.appendChild(row);
+  }
+  document.getElementById("cnt").textContent=`共 ${WORDS.length} 個字，已換 ${changed} 個`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-i]"); if(!t) return;
+  pick[t.dataset.w]=Number(t.dataset.i); save(); render();
+});
+document.getElementById("only").onclick=e=>{ onlyChanged=!onlyChanged; e.target.textContent=onlyChanged?"看全部":"只看換過的"; render(); };
+document.getElementById("copy").onclick=()=>{
+  const lines=WORDS.filter(w=>(w.w in pick) && pick[w.w]!==((C[w.w]||[])[0]??0)).map(w=>`${w.w}=${pick[w.w]}`);
+  const t=document.getElementById("txt"); t.value = lines.length ? "單字卡換圖：\n"+lines.join("\n") : "沒有要換的圖";
+  document.getElementById("out").style.display="block"; t.select();
+  try{ navigator.clipboard.writeText(t.value); }catch(e){}
+};
+</script>
+</body>
+</html>
