@@ -216,6 +216,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <h2>今天完成了！</h2>
     <p id="doneTxt"></p>
     <button class="flipbtn hidden" id="moreBtn" style="max-width:420px">🚀 再來 5 個！</button>
+    <button class="flipbtn hidden" id="backBtn" style="max-width:420px">↩️ 回到今天的練習</button>
   </div>
   <div class="credit">圖片作者：Sergio Palao｜來源：ARASAAC（https://arasaac.org）｜授權：CC BY-NC-SA｜所有權：西班牙亞拉岡自治區政府</div>
 </div>
@@ -248,6 +249,12 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <hr>
     <h3>📋 單字進度</h3>
     <div id="wordTable"></div>
+    <hr>
+    <h3>📝 隨堂抽考</h3>
+    <p class="small">從「學過」的字隨機抽來考（不用等到學會）。答錯的字會回到起點、今天再練一次；答對不影響原本的進度。</p>
+    <div class="row"><select id="popN"><option value="5">抽 5 個</option><option value="10" selected>抽 10 個</option><option value="20">抽 20 個</option></select>
+      <button class="btn pri" id="popStart">開始抽考</button></div>
+    <p class="small" id="popInfo"></p>
     <hr>
     <h3>➕ 今天多給 5 個新字</h3>
     <p class="small">不管有沒有全部答對，由家長決定今天再加 5 個新字。</p>
@@ -315,6 +322,7 @@ function dayOf(t){ return S.daily[t] || (S.daily[t] = {newIds:[], done:[], quizI
 
 /* ===== 今天的題目：複習 → 新字 → 抽考 ===== */
 let queue=[], cur=null, total=0, sessionDay="";
+let pop=null;   // 隨堂抽考進行中：{ids, ok:[], ng:[]}
 function buildQueue(){
   const t=today(); sessionDay=t;
   const d=dayOf(t); d.quizIds=d.quizIds||[];
@@ -336,7 +344,7 @@ function buildQueue(){
   total = queue.length + d.done.length;
   save();
 }
-function checkDay(){ if(today()!==sessionDay){ buildQueue(); show(); } }   // 網頁開著過夜：回到畫面時換成今天
+function checkDay(){ if(today()!==sessionDay && !pop){ buildQueue(); show(); } }   // 網頁開著過夜：回到畫面時換成今天
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkDay(); });
 window.addEventListener("focus", checkDay);
 window.addEventListener("pageshow", checkDay);
@@ -351,12 +359,12 @@ function stats(){
   $("sLearn").textContent = WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].seen).length;
   $("sDone").textContent = WORDS.filter(w=>S.cards[w.id]&&S.cards[w.id].mastered).length;
   $("sAll").textContent = WORDS.length;
-  $("prog").style.width = total? (d.done.length/total*100)+"%" : "100%";
+  $("prog").style.width = pop ? ((pop.ok.length+pop.ng.length)/pop.ids.length*100)+"%" : total? (d.done.length/total*100)+"%" : "100%";
 }
 function picHtml(w){ return w.img ? `<img src="${w.img}" alt="">` : ""; }
 function show(){
   stats();
-  if(!queue.length){ finish(); return; }
+  if(!queue.length){ pop ? popFinish() : finish(); return; }
   cur = queue[0];
   const c = S.cards[cur.id], d=dayOf(today());
   $("done").classList.add("hidden"); $("stage").classList.remove("hidden");
@@ -371,8 +379,8 @@ function show(){
   checked=false; hintN=0;
   const quiz = d.quizIds.includes(cur.id) && c && c.again!==today();
   const again = c && c.again===today();
-  $("tagF").textContent = again ? "🔁 再練一次" : quiz ? "🏆 抽考關" : (!c || !c.seen) ? "🆕 新字" : "📅 複習";
-  $("tagF").className = "tag" + (again?"":quiz?" quiz":(!c||!c.seen)?" new":"");
+  $("tagF").textContent = pop ? `📝 隨堂抽考 ${pop.ok.length+pop.ng.length+1}／${pop.ids.length}` : again ? "🔁 再練一次" : quiz ? "🏆 抽考關" : (!c || !c.seen) ? "🆕 新字" : "📅 複習";
+  $("tagF").className = "tag" + (pop?" quiz":again?"":quiz?" quiz":(!c||!c.seen)?" new":"");
   $("topicF").textContent = cur.topic || "";
   $("picF").innerHTML = picHtml(cur); $("picB").innerHTML = picHtml(cur);
   $("wordF").textContent = cur.w; $("wordB").textContent = cur.w;
@@ -415,7 +423,7 @@ function check(){
   checked = true; $("spellIn").disabled = true;
   grade(ok, typed);
   $("spellRes").classList.remove("hidden");
-  $("resTxt").textContent = ok ? (hintN? "✅ 拼對了！（有用提示，明天再考一次）" : "✅ 拼對了！好棒！") : "❌ 差一點點，你拼的是：";
+  $("resTxt").textContent = ok ? (hintN? (pop ? "✅ 拼對了！（有用提示，今天再練一次）" : "✅ 拼對了！（有用提示，明天再考一次）") : "✅ 拼對了！好棒！") : "❌ 差一點點，你拼的是：";
   $("resTxt").className = "result " + (ok?"ok":"no");
   $("mine").innerHTML = ok ? "" : diffHtml(typed, ans);
   $("mine").classList.toggle("hidden", ok);
@@ -446,14 +454,42 @@ function finish(){
     ? `這一輪 ${lastRound.length} 個新字全部一次答對，太厲害了！要不要再挑戰 ${NEW_PER_DAY} 個？` + qTxt
     : `今天練了 ${d.done.length} 個字，明天再來！` + qTxt + why;
   $("moreBtn").classList.toggle("hidden", !canMore);
+  $("backBtn").classList.add("hidden");
   stats();
 }
+/* ===== 隨堂抽考 ===== */
+function learnedIds(){ return WORDS.filter(w=>S.cards[w.id] && S.cards[w.id].seen).map(w=>w.id); }
+function popStart(n){
+  const ids=learnedIds();
+  if(!ids.length){ alert("還沒有學過的字，先練幾天再來抽考吧！"); return false; }
+  for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  pop={ids:ids.slice(0,n), ok:[], ng:[]};
+  queue=pop.ids.map(id=>WORDS.find(w=>w.id===id));
+  show(); return true;
+}
+function popFinish(){
+  $("stage").classList.add("hidden"); $("done").classList.remove("hidden");
+  const name=id=>(WORDS.find(w=>w.id===id)||{}).w;
+  $("doneTxt").textContent = `📝 隨堂抽考：${pop.ids.length} 個答對 ${pop.ok.length} 個` +
+    (pop.ng.length ? `\n要再練的字：${pop.ng.map(name).join("、")}（已經排進今天的練習）` : "\n全部答對，太厲害了！");
+  $("moreBtn").classList.add("hidden"); $("backBtn").classList.remove("hidden");
+  stats();
+}
+function popEnd(){ pop=null; buildQueue(); show(); }
 function more(){ const d=dayOf(today()); d.rounds=(d.rounds||1)+1; save(); buildQueue(); show(); }
 function flip(){ $("flip").classList.add("back"); $("flipBtn").classList.add("hidden"); $("ans").classList.remove("hidden"); }
 
 /* ===== 記錄對錯 ===== */
 function grade(ok, typed){
   const t=today(); const d=dayOf(t);
+  if(pop){   // 隨堂抽考：答對不動進度；答錯回到起點、今天再練
+    const c=S.cards[cur.id]; c.last=t;
+    if(typed!==undefined){ (c.tries=c.tries||[]).push({d:t, typed, ok, hint:hintN, pop:1}); if(c.tries.length>20) c.tries.shift(); }
+    queue.shift();
+    if(ok && !hintN) pop.ok.push(cur.id);
+    else { pop.ng.push(cur.id); c.wrong+= ok?0:1; c.box=0; c.due=t; c.again=t; c.mastered=false; d.done=d.done.filter(x=>x!==cur.id); }
+    save(); return;
+  }
   let c = S.cards[cur.id] || (S.cards[cur.id] = {box:0, due:t, seen:0, wrong:0});
   c.seen++; c.last=t;
   if(typed!==undefined){ (c.tries = c.tries||[]).push({d:t, typed, ok, hint:hintN}); if(c.tries.length>20) c.tries.shift(); }
@@ -557,7 +593,7 @@ function renderTable(){
     return `<tr><td>${w.w}</td><td>${w.zh}</td><td>${st}</td><td>${c?c.wrong:0}</td><td>${esc(lastWrong)}</td></tr>`; }).join("");
   $("wordTable").innerHTML = `<table class="words"><tr><th>單字</th><th>中文</th><th>狀態</th><th>答錯</th><th>最近拼錯</th></tr>${rows}</table>`;
 }
-function openSettings(){ $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
+function openSettings(){ $("popInfo").textContent=`目前學過 ${learnedIds().length} 個字可以抽。`; $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
 $("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
@@ -580,6 +616,8 @@ $("sayS").onclick=()=>speak(cur.en);
 $("yesBtn").onclick=()=>answer(true);
 $("noBtn").onclick=()=>answer(false);
 $("moreBtn").onclick=more;
+$("backBtn").onclick=popEnd;
+$("popStart").onclick=()=>{ if(popStart(Number($("popN").value))) $("setModal").classList.add("hidden"); };
 $("parentMore").onclick=()=>{
   if(!WORDS.some(w=>!S.cards[w.id] && !dayOf(today()).newIds.includes(w.id))){ alert("單字都已經學過了，沒有新字可以加。"); return; }
   more(); $("setModal").classList.add("hidden");
