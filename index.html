@@ -25,6 +25,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
+html{touch-action:manipulation}   /* iPad：快速連點不要放大頁面（雙指縮放仍可用） */
 body{color:var(--ink);font-family:var(--f);-webkit-user-select:none;user-select:none;
   background-color:var(--bg);
   background-image:radial-gradient(circle at 8% 12%,#FBE3EF 0 140px,transparent 141px),
@@ -255,6 +256,7 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
 /* 畫面字母鍵盤 */
 .kb{width:100%;max-width:720px;margin-top:12px;display:flex;flex-direction:column;gap:7px}
 .kbrow{display:flex;gap:6px;justify-content:center}
+.kb,.kb button{touch-action:manipulation}
 .kbrow button{flex:1;max-width:68px;height:54px;border-radius:13px;background:#fff;color:var(--ink);font-size:25px;font-weight:800;font-family:var(--f);box-shadow:0 3px 0 #E4D8F0;padding:0}
 .kbrow button:active{background:var(--lav-soft);transform:translateY(2px);box-shadow:0 1px 0 #E4D8F0}
 .kbrow .k-del{max-width:96px;flex:1.5;font-size:22px;background:var(--lav-soft);color:var(--lav-d)}
@@ -277,8 +279,9 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
 body.kbs .stage{justify-content:flex-start}
 body.kbs .flip.spell{max-width:720px;height:clamp(300px,40vh,480px)}
 body.kbs .flip.spell.back{height:clamp(440px,52vh,620px)}
-body.kbs .flip.spell .pic{width:clamp(190px,29vh,340px)}
+body.kbs .flip.spell .pic{width:clamp(190px,27vh,320px);margin:14px 0 22px}   /* 直放：圖跟上面的標籤、下面的詞性拉開距離 */
 body.kbs .kbrow button{height:60px}
+body.kbs .flip.spell .picB{margin:4px 0 12px}   /* 背面小圖跟單字拉開 */
 /* iPad 橫放＋畫面鍵盤：左邊大圖卡片；右邊上面底線條、下面鍵盤，兩邊高度對齊 */
 @media (orientation:landscape) and (min-width:900px){
   body.kbs .stage{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);column-gap:22px;align-items:center}
@@ -360,7 +363,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
         <div id="fSpell" class="hidden">
           <span class="pos" id="posF"></span>
           <div class="lenhint" id="lenF"></div>
-          <button class="say bigsay" id="sayAns">🔊 再聽一次</button>
+          <button class="say bigsay" id="sayAns">🔊 聽聽看</button>
         </div>
       </div>
       <div class="face b">
@@ -698,11 +701,11 @@ function showCard(w, k){
   $("wordF").textContent = cur.w;
   fillBack(cur);
   if(spell){
-    // 考試類畫面只給圖、詞性、字母底線和聲音（不顯示中文、英文、音標），卡片一出來就唸一次
+    // 考試類畫面只給圖、詞性、字母底線和聲音（不顯示中文、英文、音標），按 🔊 才念
     $("posF").textContent = cur.pos; renderLen();
     const inp=$("spellIn"); inp.value=""; inp.disabled=false;
   }
-  speak(cur.w);
+  // 不自動念：一律按 🔊 才念（11-28 使用者要求）
 }
 function showHome(){
   const d=dayOf(today());
@@ -818,7 +821,6 @@ function check(dunno){
   $("mine").innerHTML = ok ? "" : diffHtml(typed, ans);
   $("mine").classList.toggle("hidden", ok);
   revealBack();
-  speak(cur.w);
 }
 // 預習「先拼拼看」的結果：一次拼對＝本來就會，直接放進「我會了」；不會＝打開整張卡，加進明天要考
 function tryResult(known, typed){
@@ -828,7 +830,7 @@ function tryResult(known, typed){
     setKnown(cur.id, true); if(!d.knownToday.includes(cur.id)) d.knownToday.push(cur.id); save();
     $("resTxt").textContent="⭐ 你本來就會！已經放進「我會了」"; $("resTxt").className="result ok";
     $("mine").innerHTML=""; $("mine").classList.add("hidden");
-    revealBack(); speak(cur.w); stats();
+    revealBack(); stats();
     return;
   }
   S.pv[cur.id]=t; if(!d.pvNew.includes(cur.id)) d.pvNew.push(cur.id); save();
@@ -840,7 +842,7 @@ function tryResult(known, typed){
   if(kbOn()) kbShow(true, true);
   else { $("spellRow").classList.remove("hidden"); $("dunnoBtn").classList.add("hidden"); $("hintBtn").classList.add("hidden"); }
   const inp=$("spellIn"); inp.disabled=false; inp.value=""; inp.placeholder="跟著拼一次（不計分）";
-  speak(cur.w); stats();
+  stats();
 }
 function finish(){
   $("done").classList.remove("hidden");
@@ -1132,7 +1134,6 @@ function cmShow(){
   $("cmPrev").disabled = cm.i===0; $("cmPrev").style.opacity = cm.i===0 ? .4 : 1;
   $("cmNext").textContent = cm.i===cm.ids.length-1 ? "看完了 ✓" : "下一個 ▶";
   $("cardModal").classList.remove("hidden");
-  speak(w.w);
 }
 function cmOpen(ids, i){ if(!ids.length) return; cm={ids, i:i||0}; cmShow(); }
 ["homeList","tmrList","pvmList"].forEach(box=>$(box).addEventListener("click", e=>{
@@ -1160,7 +1161,10 @@ $("cmBody").addEventListener("click", e=>{
   else if(b.dataset.sayex) speak(W(b.dataset.sayex).en);
 });
 $("hintBtn").onclick=doHint;
-$("kb").addEventListener("click", e=>{ const b=e.target.closest("button[data-k]"); if(b) kbKey(b.dataset.k); });
+// 手指按：在 touchend 直接打字並取消預設動作，iPad 連按同一個字母（room 的 oo）就不會被當成「點兩下放大」
+let kbTouchAt=0;
+$("kb").addEventListener("touchend", e=>{ const b=e.target.closest("button[data-k]"); if(!b) return; e.preventDefault(); kbTouchAt=Date.now(); kbKey(b.dataset.k); }, {passive:false});
+$("kb").addEventListener("click", e=>{ if(Date.now()-kbTouchAt<800) return; const b=e.target.closest("button[data-k]"); if(b) kbKey(b.dataset.k); });
 // 有接實體鍵盤時也能直接打（輸入框、彈出視窗打開時不攔截）
 document.addEventListener("keydown", e=>{
   if(!kbOn() || !cur || $("stage").classList.contains("hidden")) return;
