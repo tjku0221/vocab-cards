@@ -45,6 +45,14 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill b{font-weight:900;font-size:18px}
 .pill:nth-child(1){background:var(--pink-soft);color:var(--pink-d)}
 .pvpill{font-family:inherit;box-shadow:var(--shadow-s)}
+.pill{white-space:nowrap}
+/* iPad 直放（834 寬）：上方 6 個按鈕擠在同一行，隨堂抽考放在字庫旁邊 */
+@media (min-width:700px) and (orientation:portrait){
+  .bar{flex-wrap:nowrap;gap:7px}
+  .pill{padding:7px 11px;font-size:15px}
+  .pill b{font-size:16px}
+  .pill.popbtn,.pill.libbtn{font-size:15px}
+}
 #cardModal{z-index:12}   /* 從清單點開整張卡時要疊在清單上面 */
 .pill:nth-child(2){background:var(--butter-soft);color:var(--butter-d)}
 .pill:nth-child(3){background:var(--lav-soft);color:var(--lav-d)}
