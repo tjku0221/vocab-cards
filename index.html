@@ -267,22 +267,28 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
 .lenhint b.tl{color:var(--ink);font-weight:900}
 .lenhint b.tx{color:var(--pink-d);text-decoration:line-through}
 .lenhint i.hc{color:var(--butter-d);font-style:normal}
-body.kbs .flip.spell{height:clamp(340px,40vh,520px)}
-body.kbs .flip.spell.back{height:clamp(420px,50vh,600px)}
-@media (max-width:560px){ .kbrow{gap:4px} .kbrow button{height:46px;font-size:20px;border-radius:10px} .kbrow .wide{font-size:14px} }
-/* iPad 橫放＋畫面鍵盤：卡片在左、鍵盤在右，整個畫面不用捲動 */
+/* 畫面鍵盤（直放）：卡片只放圖，底線條和鍵盤緊接在下面，三塊一樣寬、從上往下排 */
+.kbcol{width:100%;display:flex;flex-direction:column;align-items:center}
+.anspanel{width:100%;max-width:720px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;
+  background:#fff;border-radius:22px;padding:12px 18px;box-shadow:var(--shadow-s)}
+.anspanel .lenhint{margin:0;font-size:clamp(30px,5vw,42px);letter-spacing:10px}
+.anspanel .say{flex:none}
+body.kbs .stage{justify-content:flex-start}
+body.kbs .flip.spell{max-width:720px;height:clamp(300px,40vh,480px)}
+body.kbs .flip.spell.back{height:clamp(440px,52vh,620px)}
+body.kbs .flip.spell .pic{width:clamp(190px,29vh,340px)}
+body.kbs .kbrow button{height:60px}
+/* iPad 橫放＋畫面鍵盤：左邊大圖卡片；右邊上面底線條、下面鍵盤，兩邊高度對齊 */
 @media (orientation:landscape) and (min-width:900px){
-  body.kbs .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start;justify-content:stretch}
-  body.kbs .flip,body.kbs .flip.spell,body.kbs .flip.spell.back{grid-column:1;grid-row:1 / span 4;height:clamp(330px,64vh,480px);max-width:none}
-  body.kbs .face{flex-direction:column;gap:4px;padding:20px 22px}
-  body.kbs .face .pic,body.kbs .flip.spell .pic{width:clamp(170px,30vh,240px)}
+  body.kbs .stage{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);column-gap:22px;align-items:center}
+  body.kbs .flip,body.kbs .flip.spell,body.kbs .flip.spell.back{grid-column:1;grid-row:1;height:clamp(340px,66vh,520px);max-width:none}
+  body.kbs .face{flex-direction:column;gap:6px;padding:20px 22px}
+  body.kbs .face .pic,body.kbs .flip.spell .pic{width:clamp(200px,40vh,320px)}
   body.kbs .bcols{flex-direction:column;gap:8px}
   body.kbs .face.b{justify-content:flex-start}
-  body.kbs .kb,body.kbs .kbline,body.kbs #nextBtn{grid-column:2;max-width:none;width:100%}
-  body.kbs .kb{margin-top:0}
-  body.kbs .kbline{margin-top:0;margin-bottom:10px}
-  body.kbs #nextBtn{margin-top:0}
-  body.kbs .kbrow button{height:60px;max-width:none}
+  body.kbs .kbcol{grid-column:2;grid-row:1;gap:12px;justify-content:center}
+  body.kbs .anspanel,body.kbs .kb,body.kbs .kbline,body.kbs #nextBtn{max-width:none;width:100%;margin-top:0}
+  body.kbs .kbrow button{height:62px;max-width:none}
   body.kbs .kbrow .k-del{flex:1.5}
 }
 
@@ -384,9 +390,12 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
       <button type="button" class="dunnobtn hidden" id="dunnoBtn">我不會</button>
       <button type="submit" class="checkbtn" id="checkBtn">檢查</button>
     </form>
-    <div class="kbline hidden" id="kbLine"></div>
-    <div class="kb hidden" id="kb"></div>
-    <button class="flipbtn hidden" id="nextBtn">下一個 ➜</button>
+    <div class="kbcol" id="kbCol">
+      <div class="anspanel hidden" id="ansPanel"></div>
+      <div class="kbline hidden" id="kbLine"></div>
+      <div class="kb hidden" id="kb"></div>
+      <button class="flipbtn hidden" id="nextBtn">下一個 ➜</button>
+    </div>
     <button class="flipbtn" id="flipBtn">翻面看答案</button>
     <div class="answers hidden" id="ans">
       <button class="no" id="noBtn">😵 不記得</button>
@@ -731,6 +740,9 @@ function kbShow(on, practice){   // on：顯示畫面鍵盤；practice：預習�
   document.body.classList.toggle("kbs", kbOn());
   $("kb").classList.toggle("hidden", !use);
   $("kbLine").classList.toggle("hidden", !(use && practice));
+  // 畫面鍵盤：底線和「再聽一次」搬到鍵盤正上方；系統鍵盤：放回卡片裡
+  $("ansPanel").classList.toggle("hidden", !(use && !practice));
+  if(kbOn()) $("ansPanel").append($("lenF"), $("sayAns")); else $("fSpell").append($("lenF"), $("sayAns"));
   if(use){
     $("kb").querySelector(".k-hint").classList.toggle("hidden", !!practice);
     $("kb").querySelector(".k-dunno").classList.toggle("hidden", !!practice || kind!=="try");
