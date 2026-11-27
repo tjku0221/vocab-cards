@@ -126,6 +126,15 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .modal{position:fixed;inset:0;background:rgba(74,59,92,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
 .sheet h3{margin:0 0 10px;font-size:22px;font-weight:900}
+/* 設定頁：粉紫細捲軸（取代 Windows 灰色箭頭捲軸），標題列固定在上方 */
+.sheet::-webkit-scrollbar{width:10px}
+.sheet::-webkit-scrollbar-track{background:transparent;margin:24px 0}
+.sheet::-webkit-scrollbar-thumb{background:var(--lav);border-radius:99px;border:3px solid #fff}
+.sheet::-webkit-scrollbar-button{display:none;height:0}
+@supports not selector(::-webkit-scrollbar){ .sheet{scrollbar-width:thin;scrollbar-color:var(--lav) transparent} }
+.sheethead{position:sticky;top:-22px;margin:-22px -22px 8px;padding:18px 22px 10px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2;border-bottom:2px dashed var(--line)}
+.sheethead h3{margin:0}
+.xbtn{width:42px;height:42px;border-radius:50%;background:var(--lav-soft);color:var(--lav-d);font-size:20px;font-weight:900;flex:none}
 .sheet .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
 .sheet label{font-size:16px;font-weight:700}
 .sheet select{font-size:16px;padding:10px;border-radius:14px;border:2px solid var(--line);max-width:100%;font-family:inherit;color:var(--ink);background:#fff}
@@ -228,7 +237,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
 <!-- 設定 -->
 <div class="modal hidden" id="setModal">
   <div class="sheet">
-    <h3>⚙️ 設定（家長用）</h3>
+    <div class="sheethead"><h3>⚙️ 設定（家長用）</h3><button class="xbtn" id="setX" aria-label="關閉">✕</button></div>
     <div class="row"><label for="voiceSel">發音聲音：</label></div>
     <div class="row"><select id="voiceSel"></select><button class="btn" id="voiceTest">🔊 試聽</button></div>
     <p class="small" id="voiceInfo"></p>
@@ -551,7 +560,7 @@ function renderTable(){
 function openSettings(){ $("simDate").textContent=today(); $("rateSel").value=String(S.rate); $("modeSel").value=S.mode; renderTable(); loadVoices(); $("setModal").classList.remove("hidden"); }
 $("testBox").classList.toggle("hidden", !TEST);
 $("setBtn").onclick=()=>askPin(openSettings);
-$("setClose").onclick=()=>$("setModal").classList.add("hidden");
+$("setClose").onclick=$("setX").onclick=()=>$("setModal").classList.add("hidden");
 $("voiceSel").onchange=e=>{ S.voice=e.target.value; save(); speak("Hello! Nice to meet you."); };
 $("voiceTest").onclick=()=>speak("Hello! I like apples. Do you like them too?");
 $("rateSel").onchange=e=>{ S.rate=Number(e.target.value); save(); speak("This is my speed."); };
