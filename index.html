@@ -98,6 +98,7 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .star.on{color:#F2B705}
 .known{border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800;background:var(--mint-soft);color:var(--mint-d);flex:none;white-space:nowrap}
 .known.on{background:var(--mint-d);color:#fff}
+.known.ghost{visibility:hidden}   /* 還沒學會：留空位，讓每列對齊 */
 .pvtag{font-style:normal;font-size:12px;font-weight:800;color:var(--lav-d);background:var(--lav-soft);border-radius:99px;padding:2px 7px;vertical-align:middle}
 .lword span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){
@@ -1250,13 +1251,13 @@ function renderLib(){
   let html="", topic="";
   for(const w of L){
     if(lib.sort==="topic" && baseTopic(w)!==topic){ topic=baseTopic(w); html+=`<div class="libtopic">${lib.cat?"":catOf(w).split(" ")[0]+" "}${topic}<small>${topicCnt[topic]} 個</small></div>`; }
-    const c=S.cards[w.id], lv=level(w), known=!!(c&&c.known);
+    const lv=level(w);
     html+=`<div class="lrow"><span class="dot lv${lv}"></span>
       <div class="lword"><b>${w.w}${S.pv[w.id]!==undefined?' <em class="pvtag">📌 預習中</em>':""}</b><span>${w.pos}｜${w.zh}</span></div>
       <button class="flag" data-say="${w.id}" data-acc="us" aria-label="美式發音">美</button>
       <button class="flag" data-say="${w.id}" data-acc="uk" aria-label="英式發音">英</button>
       <button class="star ${S.stars[w.id]?"on":""}" data-star="${w.id}" aria-label="收藏">${S.stars[w.id]?"★":"☆"}</button>
-      <button class="known ${known?"on":""}" data-known="${w.id}">${known?"✓ 會了":"我會了"}</button></div>`;
+      <span class="known on${lv===4?"":" ghost"}">✓ 會了</span></div>`;   // 只顯示、不能點：要靠考試才會變「會了」（2026-11-28）
   }
   $("libList").innerHTML = html || `<p style="text-align:center;color:var(--muted);padding:30px">${lib.filter==="star"&&!searching?"還沒有收藏的字，按 ☆ 就能收藏":"沒有符合的字"}</p>`;
   $("libReview").textContent = L.length ? `📝 複習這些字（抽 ${Math.min(L.length,20)} 個）` : "📝 複習這些字";
@@ -1302,7 +1303,6 @@ $("libModal").addEventListener("click", e=>{
   else if(t.dataset.lsub!==undefined){ lib.sub=t.dataset.lsub; libClose(); renderLib(); document.querySelector(".sheet.lib").scrollTop=0; }
   else if(t.dataset.say){ const w=WORDS.find(x=>x.id===t.dataset.say); speak(w.w, t.dataset.acc); }
   else if(t.dataset.star){ const id=t.dataset.star; if(S.stars[id]) delete S.stars[id]; else S.stars[id]=true; save(); renderLib(); }
-  else if(t.dataset.known){ const id=t.dataset.known; setKnown(id, !(S.cards[id]&&S.cards[id].known)); renderLib(); }
 });
 $("libReview").onclick=()=>{
   const L=libWords(); if(!L.length) return;
