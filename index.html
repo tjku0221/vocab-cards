@@ -67,7 +67,7 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill.popbtn{background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff;font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s);margin-left:auto}
 .pill.libbtn{background:var(--pink-soft);color:var(--pink-d);font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s)}
 /* 字庫 */
-.lib{max-width:720px;padding:0;display:flex;flex-direction:column;height:92vh}
+.lib{max-width:720px;padding:0;display:flex;flex-direction:column;height:92vh;height:92dvh}
 .lib .sheethead{position:static;margin:0;padding:16px 18px 10px}
 .libtools{padding:10px 18px;display:flex;flex-direction:column;gap:8px;border-bottom:2px dashed var(--line)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -263,7 +263,7 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
   .cmL{flex:0 0 42%} .cmR{flex:1}
   .cmbody .picB{width:150px}
   .cmbody .ex{margin-top:0}
-  .modal .sheet{max-height:94vh}
+  .modal .sheet{max-height:94vh;max-height:94dvh}
 }
 
 /* 畫面字母鍵盤 */
@@ -319,7 +319,7 @@ body.kbs .flip.spell .picB{margin:4px 0 12px}   /* 背面小圖跟單字拉開 *
 
 /* 彈出視窗 */
 .modal{position:fixed;inset:0;background:rgba(74,59,92,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
 .sheet h3{margin:0 0 10px;font-size:22px;font-weight:900}
 /* 設定頁：粉紫細捲軸（取代 Windows 灰色箭頭捲軸），標題列固定在上方 */
 .sheet::-webkit-scrollbar{width:10px}
@@ -346,6 +346,18 @@ table.words td,table.words th{border-bottom:1px solid var(--line);padding:6px 4p
 hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
 
 /* ===== 手機（寬度 600 以下）：同一個網址，偵測到小螢幕就換成手機排版（2026-11-28） ===== */
+/* 2026-11-28 平板也用手機版的字庫與設定：篩選區預設收起、跟著清單一起捲；設定頁標題放上一行 */
+.sheet.lib{overflow-y:auto;display:block;padding:0}
+.liblist{overflow:visible;flex:none}
+.lib .sheethead{position:sticky;top:0;background:var(--card);z-index:3}
+.libtopic{top:var(--libhd,62px)}
+.libfoot{position:sticky;bottom:0;background:var(--card);z-index:3}
+.libtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;background:var(--lav-soft);color:var(--lav-d);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:800;text-align:left}
+.libtoggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.libmore{display:none}
+.libtools.open .libmore{display:flex;flex-direction:column;gap:8px}
+.sheet .row > label:first-child{flex-basis:100%}
+
 @media (max-width:600px){
   .app{padding:10px 10px 14px}
   header{margin-bottom:8px;gap:8px}
@@ -391,8 +403,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   .ex .ct{font-size:13px}
   /* 視窗、字庫 */
   .modal{padding:6px}
-  .sheet{padding:14px;border-radius:22px;max-height:97vh}
-  .lib{height:97vh}
+  .sheet{padding:14px;border-radius:22px;max-height:97vh;max-height:97dvh}   /* dvh＝扣掉 Safari 上下工具列、實際看得到的高度；用 vh 在 iPhone 會超出畫面、上下滑不到 */
+  .lib{height:97vh;height:97dvh}
   .lib .sheethead{padding:12px 14px 8px}
   .libtools{padding:8px 12px;gap:6px}
   .chip{padding:5px 10px;font-size:13px}
@@ -411,6 +423,20 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   .libtopic{top:62px}
   .libfoot{position:sticky;bottom:0;background:var(--card);z-index:3;padding:10px 12px}
   .libfoot .flipbtn{padding:12px;font-size:17px}
+  /* 2026-11-28 手機版優化：狀態列 4 格一排、字庫／抽考移到標題列、字庫篩選預設收起來、設定頁標題放上一行 */
+  .hdbtns{display:flex;gap:6px;align-items:center;flex:none}
+  header h1{min-width:0;overflow:hidden;white-space:nowrap}
+  .hdbtns .pill.libbtn,.hdbtns .pill.popbtn{margin:0;padding:8px 10px;font-size:13px;height:40px}
+  .bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .bar .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;line-height:1.15;min-width:0}
+  .bar .pill .pl{font-size:11px;font-weight:800}
+  .bar .pill b{font-size:17px}
+  .bar .pill .pico,.bar .pill .pall{display:none}
+  .libtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;background:var(--lav-soft);color:var(--lav-d);border-radius:14px;padding:9px 12px;font-size:14px;font-weight:800;text-align:left}
+  .libtoggle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .libmore{display:none}
+  .libtools.open .libmore{display:flex;flex-direction:column;gap:6px}
+  .sheet .row > label:first-child{flex-basis:100%}
 }
 
 /* 矮的手機（iPhone SE、mini 這類）：卡片、按鍵再縮一點，鍵盤才不會被切到 */
@@ -437,19 +463,37 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   .zhinline{font-size:20px}
   .result{font-size:16px}
 }
+
+/* 2026-11-28 手機：卡片高度跟著「實際看得到的畫面高度」（dvh）長，扣掉上方、鍵盤這些固定的部分，下面不留大片空白
+   --fix＝卡片以外固定佔的高度（標題列＋數字格＋進度條＋底線條＋鍵盤＋間距），--fixB＝背面沒鍵盤時（只剩「下一個」） */
+@media (max-width:600px){
+  body{--fix:480px;--fixB:205px}
+  body.kbs .flip.spell{height:clamp(220px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell.back{height:clamp(300px,calc(100dvh - var(--fixB)),560px)}
+  body.kbs .flip.spell .picB{width:clamp(64px,calc(100dvh - 560px),160px)}   /* 背面的小圖也跟著畫面高度變大，卡片裡才不會空一大塊 */
+  body.kbs.kbp .flip.spell.back{height:clamp(220px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell .pic{width:clamp(110px,calc(100dvh - var(--fix) - 110px),250px)}
+}
+@media (max-width:600px) and (max-height:760px){
+  body{--fix:378px;--fixB:200px}
+  body.kbs .flip.spell,body.kbs.kbp .flip.spell.back{height:clamp(160px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell .pic{width:clamp(100px,calc(100dvh - var(--fix) - 105px),240px)}
+  body.kbs .flip.spell.back{height:clamp(280px,calc(100dvh - var(--fixB)),450px)}
+  body.kbs .flip.spell .picB{width:clamp(60px,calc(100dvh - 560px),130px)}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <h1><span class="logo">✿</span>每日單字卡<span class="who hidden" id="who"></span></h1>
-    <button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button>
+    <div class="hdbtns" id="hdBtns"><button class="iconbtn" id="setBtn" aria-label="設定">⚙️</button></div>
   </header>
   <div class="bar">
-    <button class="pill pvpill" id="pvPill"><span id="sNewLbl">明天要考</span> <b id="sNew">0</b> 📋</button>
-    <div class="pill">要複習 <b id="sRev">0</b></div>
-    <div class="pill">學過 <b id="sLearn">0</b></div>
-    <div class="pill">學會 ⭐ <b id="sDone">0</b> / <span id="sAll">0</span></div>
+    <button class="pill pvpill" id="pvPill"><span id="sNewLbl" class="pl">明天要考</span> <b id="sNew">0</b><span class="pico"> 📋</span></button>
+    <div class="pill"><span class="pl">要複習</span> <b id="sRev">0</b></div>
+    <div class="pill"><span class="pl">學過</span> <b id="sLearn">0</b></div>
+    <div class="pill"><span class="pl">學會 ⭐</span> <b id="sDone">0</b><span class="pall"> / <span id="sAll">0</span></span></div>
     <button class="pill libbtn" id="libOpen" style="margin-left:auto">📖 字庫</button>
     <button class="pill popbtn" id="popOpen" style="margin-left:0">📝 隨堂抽考</button>
     <button class="pill popbtn hidden" id="popQuit" style="margin-left:0">✕ 結束抽考</button>
@@ -543,11 +587,14 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <div class="sheethead"><h3>📖 字庫 <small id="libCount" style="font-size:15px;color:var(--muted)"></small></h3><button class="xbtn" id="libX" aria-label="關閉">✕</button></div>
     <div class="libtools">
       <input class="libsearch" id="libQ" type="search" placeholder="搜尋英文或中文" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <button class="libtoggle" id="libToggle" type="button"></button>
+      <div class="libmore" id="libMore">
       <div class="chips" id="libFilter"></div>
       <div class="chips" id="libCat"></div>
       <div class="chips sub hidden" id="libSub"></div>
       <div class="libsortrow"><label for="libSortSel">排序：</label><select id="libSortSel"></select><span class="small" id="libHint"></span></div>
       <div class="legend"><span><i class="lv0"></i>還沒學</span><span><i class="lv1"></i>要再練</span><span><i class="lv2"></i>學習中</span><span><i class="lv3"></i>快學會</span><span><i class="lv4"></i>學會了</span></div>
+      </div>
     </div>
     <div class="liblist" id="libList"></div>
     <div class="libfoot"><button class="flipbtn" id="libReview">📝 複習這些字</button></div>
@@ -641,10 +688,10 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
     <hr>
     <h3>☁️ 雲端存進度</h3>
     <p class="small">把進度自動存到你的 GitHub 私人倉庫。換平板時，在新平板輸入同一把鑰匙就能接上。</p>
-    <div class="row"><label for="whoIn">學習者名字：</label><input id="whoIn" class="libsearch" style="flex:1;min-width:0" maxlength="20" autocomplete="off" placeholder="例如：媽媽（可空白）"><button class="btn" id="whoSave">儲存</button></div>
+    <div class="row"><label for="whoIn">學習者名字：</label><input id="whoIn" class="libsearch" style="flex:1;min-width:0" maxlength="20" autocomplete="off" placeholder="暱稱（可空白）"><button class="btn" id="whoSave">儲存</button></div>
     <p class="small">每個名字在雲端各存一份進度，同一把鑰匙就能用。小朋友的 iPad 一直用的是「空白」那一份，不用填。</p>
     <div id="syncSet">
-      <div class="row"><input id="syncTok" class="libsearch" style="flex:1;min-width:0" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="貼上 GitHub 鑰匙（github_pat_ 開頭）"><button class="btn pri" id="syncSave">連線</button></div>
+      <div class="row"><input id="syncTok" class="libsearch" style="flex:1;min-width:0" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="貼上 GitHub 鑰匙"><button class="btn pri" id="syncSave">連線</button></div>
     </div>
     <p class="small" id="syncInfo"></p>
     <div class="row hidden" id="syncOnBox">
@@ -889,6 +936,7 @@ function kbShow(on, practice){   // on：顯示畫面鍵盤；practice：預習�
   document.body.classList.toggle("kbs", kbOn());
   $("kb").classList.toggle("hidden", !use);
   $("kbLine").classList.toggle("hidden", !(use && practice));
+  document.body.classList.toggle("kbp", !!(use && practice));   // 跟著拼一次：背面＋鍵盤同時出現，卡片要矮一點
   // 畫面鍵盤：底線和「再聽一次」搬到鍵盤正上方；系統鍵盤：放回卡片裡
   $("ansPanel").classList.toggle("hidden", !(use && !practice));
   if(kbOn()) $("ansPanel").append($("lenF"), $("sayAns")); else $("fSpell").append($("lenF"), $("sayAns"));
@@ -1183,6 +1231,7 @@ function libWords(){
   return L;
 }
 function renderLib(){
+  updLibToggle();
   const searching=!!lib.q.trim();
   const SW=WORDS.filter(statusOk);   // 主題後面的數字＝符合目前狀態的字數
   $("libFilter").innerHTML=FILTERS.map(([k,n])=>`<button class="chip ${lib.filter===k?"on":""}" data-lf="${k}">${n}</button>`).join("");
@@ -1224,15 +1273,33 @@ function setKnown(id, on){
   }
   save();
 }
-$("libOpen").onclick=()=>{ renderLib(); $("libModal").classList.remove("hidden"); };
+$("libOpen").onclick=()=>{ libClose(); renderLib(); $("libModal").classList.remove("hidden"); const L=document.querySelector(".sheet.lib"); L.style.setProperty("--libhd", L.querySelector(".sheethead").offsetHeight+"px"); L.scrollTop=0; };
+/* 手機：字庫、隨堂抽考按鈕搬到標題列（跟齒輪同一排），字縮短；變回大螢幕就搬回原位 */
+const PHONE=matchMedia("(max-width:600px)");
+const TOPBTN={libOpen:"📖 字庫", popOpen:"📝 抽考", popQuit:"✕ 結束"};
+function placeTopBtns(){
+  const hb=$("hdBtns"), bar=document.querySelector(".bar");
+  Object.keys(TOPBTN).forEach(id=>{ const b=$(id); if(!b.dataset.full) b.dataset.full=b.textContent;
+    if(PHONE.matches){ hb.insertBefore(b,$("setBtn")); b.textContent=TOPBTN[id]; } else { bar.appendChild(b); b.textContent=b.dataset.full; } });
+}
+placeTopBtns(); PHONE.addEventListener("change", placeTopBtns);
 $("libX").onclick=()=>{ $("libModal").classList.add("hidden"); if(!pop){ buildQueue(); show(); } };
 $("libQ").addEventListener("input", e=>{ lib.q=e.target.value; renderLib(); });
-$("libSortSel").onchange=e=>{ lib.sort=e.target.value; renderLib(); $("libList").scrollTop=0; };
+$("libSortSel").onchange=e=>{ lib.sort=e.target.value; libClose(); renderLib(); document.querySelector(".sheet.lib").scrollTop=0; };
+/* 手機：篩選區預設收起來，上面一行顯示目前選了什麼，點一下展開；選好狀態、小主題或排序就自動收回 */
+function libTools(){ return document.querySelector(".libtools"); }
+function libClose(){ libTools().classList.remove("open"); }
+function updLibToggle(){
+  const f=(FILTERS.find(x=>x[0]===lib.filter)||["","全部"])[1];
+  const open=libTools().classList.contains("open");
+  $("libToggle").innerHTML=`<span>篩選：${esc(f)}・${esc(lib.cat||"全部主題")}${lib.sub?"・"+esc(lib.sub):""}</span><b>${open?"收起 ▴":"展開 ▾"}</b>`;
+}
 $("libModal").addEventListener("click", e=>{
   const t=e.target.closest("button"); if(!t) return;
-  if(t.dataset.lf){ lib.filter=t.dataset.lf; renderLib(); }
-  else if(t.dataset.lc!==undefined){ lib.cat=t.dataset.lc; lib.sub=""; renderLib(); $("libList").scrollTop=0; }
-  else if(t.dataset.lsub!==undefined){ lib.sub=t.dataset.lsub; renderLib(); $("libList").scrollTop=0; }
+  if(t.id==="libToggle"){ libTools().classList.toggle("open"); updLibToggle(); }
+  else if(t.dataset.lf){ lib.filter=t.dataset.lf; libClose(); renderLib(); }
+  else if(t.dataset.lc!==undefined){ lib.cat=t.dataset.lc; lib.sub=""; if(!lib.cat) libClose(); renderLib(); document.querySelector(".sheet.lib").scrollTop=0; }   // 選了大類先不收，還要選小主題
+  else if(t.dataset.lsub!==undefined){ lib.sub=t.dataset.lsub; libClose(); renderLib(); document.querySelector(".sheet.lib").scrollTop=0; }
   else if(t.dataset.say){ const w=WORDS.find(x=>x.id===t.dataset.say); speak(w.w, t.dataset.acc); }
   else if(t.dataset.star){ const id=t.dataset.star; if(S.stars[id]) delete S.stars[id]; else S.stars[id]=true; save(); renderLib(); }
   else if(t.dataset.known){ const id=t.dataset.known; setKnown(id, !(S.cards[id]&&S.cards[id].known)); renderLib(); }
