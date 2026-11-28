@@ -943,7 +943,7 @@ window.WORD_DATA = [
   {w:"baker", topic:"職業（二）", pos:"n.", zh:"麵包師傅", en:"The baker gets up at four every morning to make bread.", ct:"麵包師傅每天早上四點就起床做麵包。", kk:"ˋbekɚ"},
   // ── 動作（六） ──
   {w:"arrive", topic:"動作（六）", pos:"v.", zh:"抵達", en:"Our train arrived in Kaohsiung right on time.", ct:"我們的火車準時抵達高雄。", forms:"arrived；arrived", kk:"ərˋaɪv"},
-  {w:"return", topic:"動作（六）", pos:"v.", zh:"回來；歸還", en:"Please return your library books by Friday.", ct:"請在星期五以前歸還圖書館的書。", forms:"returned；returned", kk:"rɪˋtɝn"},
+  {w:"return", topic:"動作（六）", pos:"v.", zh:"回來；歸還", en:"Please return your library books by Friday.", ct:"請在星期五以前歸還圖書館的書。", forms:"returned；returned", noimg:true, kk:"rɪˋtɝn"},
   {w:"join", topic:"動作（六）", pos:"v.", zh:"加入", en:"I joined the basketball team this semester.", ct:"我這學期加入了籃球隊。", forms:"joined；joined", noimg:true, kk:"dʒɔɪn"},
   {w:"cut", topic:"動作（六）", pos:"v.", zh:"切；剪", en:"Mom cut the cake into eight pieces so everyone could have some.", ct:"媽媽把蛋糕切成八塊，讓每個人都吃得到。", forms:"cut；cut", kk:"kʌt"},
   {w:"fix", topic:"動作（六）", pos:"v.", zh:"修理", en:"Dad fixed my bike, so I can ride it to school again.", ct:"爸爸把我的腳踏車修好了，我又可以騎去上學了。", forms:"fixed；fixed", kk:"fɪks"},
@@ -1501,7 +1501,7 @@ window.WORD_DATA = [
   {w:"clean up", topic:"片語動詞", pos:"v.", zh:"打掃；收拾", en:"Clean up your toys before dinner.", ct:"晚餐前把玩具收好。", forms:"cleaned up；cleaned up", kk:"klin ʌp"},
   {w:"try on", topic:"片語動詞", pos:"v.", zh:"試穿", en:"Can I try on these shoes in a bigger size?", ct:"我可以試穿大一號的這雙鞋嗎？", forms:"tried on；tried on", noimg:true, kk:"traɪ ɑn"},
   {w:"wait for", topic:"片語動詞", pos:"v.", zh:"等待", en:"Wait for me! I'll be ready in five minutes.", ct:"等我一下！我五分鐘後就好。", forms:"waited for；waited for", noimg:true, kk:"wet fɔr"},
-  {w:"grow up", topic:"片語動詞", pos:"v.", zh:"長大", en:"What do you want to be when you grow up?", ct:"你長大想當什麼？", forms:"grew up；grown up", noimg:true, kk:"gro ʌp"},
+  {w:"grow up", topic:"片語動詞", pos:"v.", zh:"長大", en:"I want to be a vet when I grow up.", ct:"我長大想當獸醫。", forms:"grew up；grown up", noimg:true, kk:"gro ʌp"},
   {w:"find out", topic:"片語動詞", pos:"v.", zh:"發現；查出", en:"I want to find out who ate my pudding!", ct:"我要查出是誰吃了我的布丁！", forms:"found out；found out", noimg:true, kk:"faɪnd aʊt"},
   {w:"look after", topic:"片語動詞", pos:"v.", zh:"照顧", en:"Can you look after my dog while I'm away?", ct:"我不在的時候，你可以幫我照顧狗嗎？", forms:"looked after；looked after", noimg:true, kk:"lʊk ˋæftɚ"},
   {w:"run away", topic:"片語動詞", pos:"v.", zh:"逃跑", en:"The cat ran away when it saw the big dog.", ct:"那隻貓看到大狗就跑走了。", forms:"ran away；run away", kk:"rʌn əˋwe"},
@@ -1688,7 +1688,7 @@ window.WORD_DATA = [
   {w:"high heels", topic:"衣服（五）", pos:"n.", zh:"高跟鞋", en:"My aunt can't run in high heels.", ct:"我阿姨穿高跟鞋跑不動。", kk:"haɪ hilz"},
   // ── 交通（四） ──
   {w:"MRT", topic:"交通（四）", pos:"n.", zh:"捷運", en:"I take the MRT to school every day.", ct:"我每天搭捷運上學。", noimg:true, kk:"ˏɛmɑrˋti"},
-  {w:"high-speed rail", topic:"交通（四）", pos:"n.", zh:"高鐵", en:"The high-speed rail goes from Taipei to Kaohsiung in under two hours.", ct:"高鐵從台北到高雄不用兩小時。", kk:"ˋhaɪˋspid rel"},
+  {w:"high-speed rail", topic:"交通（四）", pos:"n.", zh:"高鐵", en:"The high-speed rail goes from Taipei to Kaohsiung in under two hours.", ct:"高鐵從台北到高雄不用兩小時。", kk:"ˏhaɪˋspid rel"},
   {w:"cable car", topic:"交通（四）", pos:"n.", zh:"纜車", en:"We took the cable car up to Maokong.", ct:"我們搭纜車上貓空。", kk:"ˋkebl̩ kɑr"},
   {w:"ferry", topic:"交通（四）", pos:"n.", zh:"渡輪", en:"We took a ferry to Penghu.", ct:"我們搭渡輪去澎湖。", kk:"ˋfɛrɪ"},
   {w:"wheel", topic:"交通（四）", pos:"n.", zh:"輪子", en:"A bike has two wheels.", ct:"腳踏車有兩個輪子。", kk:"wil"},
@@ -1730,7 +1730,7 @@ window.WORD_DATA = [
   {w:"cancel", topic:"動作（十二）", pos:"v.", zh:"取消", en:"The game was canceled because of the typhoon.", ct:"比賽因為颱風取消了。", forms:"canceled；canceled", noimg:true, kk:"ˋkænsl̩"},
   {w:"skip", topic:"動作（十二）", pos:"v.", zh:"跳過；不做", en:"Don't skip breakfast. It's important.", ct:"不要不吃早餐，早餐很重要。", forms:"skipped；skipped", noimg:true, kk:"skɪp"},
   // ── 個性 ──
-  {w:"hardworking", topic:"個性", pos:"a.", zh:"努力的；勤奮的", en:"My mom is the most hardworking person I know.", ct:"我媽媽是我認識最勤奮的人。", noimg:true, kk:"ˋhɑrdˋwɝkɪŋ"},
+  {w:"hardworking", topic:"個性", pos:"a.", zh:"努力的；勤奮的", en:"My mom is the most hardworking person I know.", ct:"我媽媽是我認識最勤奮的人。", noimg:true, kk:"ˏhɑrdˋwɝkɪŋ"},
   {w:"outgoing", topic:"個性", pos:"a.", zh:"外向的", en:"She is outgoing and makes friends easily.", ct:"她很外向，很容易交到朋友。", noimg:true, kk:"ˋaʊtˏgoɪŋ"},
   {w:"selfish", topic:"個性", pos:"a.", zh:"自私的", en:"Don't be selfish. Share your snacks.", ct:"不要那麼自私，把零食分給大家。", noimg:true, kk:"ˋsɛlfɪʃ"},
   {w:"stubborn", topic:"個性", pos:"a.", zh:"固執的", en:"My grandpa is too stubborn to see a doctor.", ct:"我爺爺很固執，就是不肯去看醫生。", noimg:true, kk:"ˋstʌbɚn"},
@@ -1854,14 +1854,14 @@ window.WORD_DATA = [
   {w:"triangle", topic:"形狀與數學", pos:"n.", zh:"三角形", en:"Cut the sandwich into two triangles.", ct:"把三明治切成兩個三角形。", kk:"ˋtraɪæŋgl̩"},
   {w:"rectangle", topic:"形狀與數學", pos:"n.", zh:"長方形", en:"Our classroom door is a rectangle.", ct:"我們教室的門是長方形的。", kk:"ˋrɛktæŋgl̩"},
   {w:"oval", topic:"形狀與數學", pos:"n.", zh:"橢圓形", en:"An egg is shaped like an oval.", ct:"蛋的形狀像橢圓形。", kk:"ˋovl̩"},
-  {w:"line", topic:"形狀與數學", pos:"n.", zh:"線；隊伍", en:"Draw a straight line with your ruler.", ct:"用尺畫一條直線。", kk:"laɪn"},
+  {w:"line", topic:"形狀與數學", pos:"n.", zh:"線；隊伍", en:"Write your name on the line.", ct:"把名字寫在線上。", kk:"laɪn"},
   {w:"dot", topic:"形狀與數學", pos:"n.", zh:"點", en:"Her dress has white dots on it.", ct:"她的洋裝上有白色圓點。", kk:"dɑt"},
   {w:"cube", topic:"形狀與數學", pos:"n.", zh:"立方體；塊", en:"Put two ice cubes in my drink, please.", ct:"請在我的飲料裡放兩顆冰塊。", kk:"kjub"},
   {w:"plus", topic:"形狀與數學", pos:"prep.", zh:"加", en:"Two plus two is four.", ct:"二加二等於四。", kk:"plʌs"},
   {w:"minus", topic:"形狀與數學", pos:"prep.", zh:"減", en:"Ten minus three is seven.", ct:"十減三等於七。", kk:"ˋmaɪnəs"},
   // ════ 第十五批：第 1701～1800 字（2026-11-28） ════
   // ── 食物（七） ──
-  {w:"braised pork rice", topic:"食物（七）", pos:"n.", zh:"滷肉飯", en:"Braised pork rice is cheap and delicious.", ct:"滷肉飯便宜又好吃。", noimg:true, kk:"brezd pɔrk raɪs"},
+  {w:"braised pork rice", topic:"食物（七）", pos:"n.", zh:"滷肉飯", en:"Grandpa eats braised pork rice for lunch almost every day.", ct:"爺爺幾乎每天中午都吃滷肉飯。", noimg:true, kk:"brezd pɔrk raɪs"},
   {w:"oyster omelet", topic:"食物（七）", pos:"n.", zh:"蚵仔煎", en:"Oyster omelet is a famous night market dish.", ct:"蚵仔煎是有名的夜市小吃。", noimg:true, kk:"ˋɔɪstɚ ˋɑmlət"},
   {w:"stinky tofu", topic:"食物（七）", pos:"n.", zh:"臭豆腐", en:"Stinky tofu smells bad but tastes great.", ct:"臭豆腐聞起來很臭，吃起來超好吃。", noimg:true, kk:"ˋstɪŋkɪ ˋtofu"},
   {w:"scallion pancake", topic:"食物（七）", pos:"n.", zh:"蔥油餅", en:"I want a scallion pancake with an egg.", ct:"我要一份加蛋的蔥油餅。", noimg:true, kk:"ˋskæljən ˋpænkek"},
@@ -1976,7 +1976,7 @@ window.WORD_DATA = [
   {w:"boxing", topic:"運動與休閒（四）", pos:"n.", zh:"拳擊", en:"Boxing is a tough sport.", ct:"拳擊是很辛苦的運動。", kk:"ˋbɑksɪŋ"},
   {w:"skating", topic:"運動與休閒（四）", pos:"n.", zh:"溜冰", en:"We went ice skating in the mall.", ct:"我們在百貨公司溜冰。", kk:"ˋsketɪŋ"},
   {w:"skiing", topic:"運動與休閒（四）", pos:"n.", zh:"滑雪", en:"We went skiing in Japan last winter.", ct:"我們去年冬天去日本滑雪。", kk:"ˋskiɪŋ"},
-  {w:"cycling", topic:"運動與休閒（四）", pos:"n.", zh:"騎自行車（運動）", en:"Cycling around Sun Moon Lake is so much fun.", ct:"騎腳踏車環日月潭好好玩。", kk:"ˋsaɪklɪŋ"},
+  {w:"cycling", topic:"運動與休閒（四）", pos:"n.", zh:"騎腳踏車（運動）", en:"Cycling around Sun Moon Lake is so much fun.", ct:"騎腳踏車環日月潭好好玩。", kk:"ˋsaɪklɪŋ"},
   {w:"diving", topic:"運動與休閒（四）", pos:"n.", zh:"潛水；跳水", en:"You can see colorful fish when you go diving in Kenting.", ct:"在墾丁潛水可以看到五顏六色的魚。", kk:"ˋdaɪvɪŋ"},
   {w:"gymnastics", topic:"運動與休閒（四）", pos:"n.", zh:"體操", en:"She has done gymnastics since she was five.", ct:"她從五歲就開始練體操。", kk:"dʒɪmˋnæstɪks"},
   {w:"marathon", topic:"運動與休閒（四）", pos:"n.", zh:"馬拉松", en:"My dad ran a marathon last year.", ct:"我爸爸去年跑了一場馬拉松。", kk:"ˋmærəˏθɑn"},
@@ -2064,7 +2064,7 @@ window.WORD_DATA = [
   {w:"cheer up", topic:"打招呼（三）", pos:"phr.", zh:"打起精神", en:"Cheer up! It's not the end of the world.", ct:"打起精神！又不是世界末日。", noimg:true, kk:"tʃɪr ʌp"},
   {w:"me too", topic:"打招呼（三）", pos:"phr.", zh:"我也是", en:"\"I love pizza.\" \"Me too!\"", ct:"「我愛披薩。」「我也是！」", noimg:true, kk:"mi tu"},
   {w:"sounds good", topic:"打招呼（三）", pos:"phr.", zh:"聽起來不錯；好啊", en:"\"Let's get ice cream.\" \"Sounds good!\"", ct:"「我們去吃冰淇淋吧。」「好啊！」", noimg:true, kk:"saʊndz gʊd"},
-  {w:"don't worry", topic:"打招呼（三）", pos:"phr.", zh:"別擔心", en:"Don't worry. Everything will be fine.", ct:"別擔心，一切都會沒事的。", noimg:true, kk:"dont ˋwɝɪ"},
+  {w:"don't worry", topic:"打招呼（三）", pos:"phr.", zh:"別擔心", en:"Don't worry about me. I can take the bus home.", ct:"別擔心我，我可以自己搭公車回家。", noimg:true, kk:"dont ˋwɝɪ"},
   {w:"how about", topic:"打招呼（三）", pos:"phr.", zh:"…怎麼樣？", en:"How about going to the movies tonight?", ct:"今晚去看電影怎麼樣？", noimg:true, kk:"haʊ əˋbaʊt"},
   // ── 頻率與數量（二） ──
   {w:"pair", topic:"頻率與數量（二）", pos:"n.", zh:"一雙；一對", en:"I need a new pair of shoes.", ct:"我需要一雙新鞋。", kk:"pɛr"},
@@ -2079,7 +2079,7 @@ window.WORD_DATA = [
   {w:"each", topic:"頻率與數量（二）", pos:"a.", zh:"每個", en:"Each student gets one pencil.", ct:"每個學生拿一枝鉛筆。", noimg:true, kk:"itʃ"},
   // ════ 第十七批：第 1901～2000 字（2026-11-28） ════
   // ── 片語動詞（二） ──
-  {w:"put away", topic:"片語動詞（二）", pos:"v.", zh:"收好", en:"Put away your toys before dinner.", ct:"晚餐前把玩具收好。", forms:"put away；put away", noimg:true, kk:"pʊt əˋwe"},
+  {w:"put away", topic:"片語動詞（二）", pos:"v.", zh:"收好", en:"Put away your books. It's time for the test.", ct:"把書收起來，要考試了。", forms:"put away；put away", noimg:true, kk:"pʊt əˋwe"},
   {w:"take out", topic:"片語動詞（二）", pos:"v.", zh:"拿出；倒（垃圾）", en:"Can you take out the trash tonight?", ct:"你今晚可以去倒垃圾嗎？", forms:"took out；taken out", kk:"tek aʊt"},
   {w:"throw away", topic:"片語動詞（二）", pos:"v.", zh:"丟掉", en:"Don't throw away the box. I want to keep it.", ct:"箱子不要丟，我想留著。", forms:"threw away；thrown away", kk:"θro əˋwe"},
   {w:"turn down", topic:"片語動詞（二）", pos:"v.", zh:"調小聲；拒絕", en:"Please turn down the TV. The baby is sleeping.", ct:"請把電視轉小聲，寶寶在睡覺。", forms:"turned down；turned down", kk:"tɝn daʊn"},
