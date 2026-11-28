@@ -68,7 +68,7 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .pill.popbtn{background:linear-gradient(135deg,#B79BE6,var(--lav-d));color:#fff;font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s);margin-left:auto}
 .pill.libbtn{background:var(--pink-soft);color:var(--pink-d);font-family:inherit;font-size:16px;font-weight:800;box-shadow:var(--shadow-s)}
 /* 字庫 */
-.lib{max-width:720px;padding:0;display:flex;flex-direction:column;height:92vh}
+.lib{max-width:720px;padding:0;display:flex;flex-direction:column;height:92vh;height:92dvh}
 .lib .sheethead{position:static;margin:0;padding:16px 18px 10px}
 .libtools{padding:10px 18px;display:flex;flex-direction:column;gap:8px;border-bottom:2px dashed var(--line)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -266,7 +266,7 @@ mark.hl{background:none;color:var(--pink-d);font-weight:900}
   .cmL{flex:0 0 42%} .cmR{flex:1}
   .cmbody .picB{width:150px}
   .cmbody .ex{margin-top:0}
-  .modal .sheet{max-height:94vh}
+  .modal .sheet{max-height:94vh;max-height:94dvh}
 }
 
 /* 畫面字母鍵盤 */
@@ -322,7 +322,7 @@ body.kbs .flip.spell .picB{margin:4px 0 12px}   /* 背面小圖跟單字拉開 *
 
 /* 彈出視窗 */
 .modal{position:fixed;inset:0;background:rgba(74,59,92,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-.sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.sheet{background:var(--card);border-radius:28px;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
 .sheet h3{margin:0 0 10px;font-size:22px;font-weight:900}
 /* 設定頁：粉紫細捲軸（取代 Windows 灰色箭頭捲軸），標題列固定在上方 */
 .sheet::-webkit-scrollbar{width:10px}
@@ -394,8 +394,8 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   .ex .ct{font-size:13px}
   /* 視窗、字庫 */
   .modal{padding:6px}
-  .sheet{padding:14px;border-radius:22px;max-height:97vh}
-  .lib{height:97vh}
+  .sheet{padding:14px;border-radius:22px;max-height:97vh;max-height:97dvh}   /* dvh＝扣掉 Safari 上下工具列、實際看得到的高度；用 vh 在 iPhone 會超出畫面、上下滑不到 */
+  .lib{height:97vh;height:97dvh}
   .lib .sheethead{padding:12px 14px 8px}
   .libtools{padding:8px 12px;gap:6px}
   .chip{padding:5px 10px;font-size:13px}
