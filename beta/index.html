@@ -454,6 +454,24 @@ hr{border:0;border-top:2px dashed var(--line);margin:16px 0}
   .zhinline{font-size:20px}
   .result{font-size:16px}
 }
+
+/* 2026-11-28 手機：卡片高度跟著「實際看得到的畫面高度」（dvh）長，扣掉上方、鍵盤這些固定的部分，下面不留大片空白
+   --fix＝卡片以外固定佔的高度（標題列＋數字格＋進度條＋底線條＋鍵盤＋間距），--fixB＝背面沒鍵盤時（只剩「下一個」） */
+@media (max-width:600px){
+  body{--fix:480px;--fixB:205px}
+  body.kbs .flip.spell{height:clamp(220px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell.back{height:clamp(300px,calc(100dvh - var(--fixB)),560px)}
+  body.kbs .flip.spell .picB{width:clamp(64px,calc(100dvh - 560px),160px)}   /* 背面的小圖也跟著畫面高度變大，卡片裡才不會空一大塊 */
+  body.kbs.kbp .flip.spell.back{height:clamp(220px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell .pic{width:clamp(110px,calc(100dvh - var(--fix) - 110px),250px)}
+}
+@media (max-width:600px) and (max-height:760px){
+  body{--fix:378px;--fixB:200px}
+  body.kbs .flip.spell,body.kbs.kbp .flip.spell.back{height:clamp(160px,calc(100dvh - var(--fix)),480px)}
+  body.kbs .flip.spell .pic{width:clamp(100px,calc(100dvh - var(--fix) - 105px),240px)}
+  body.kbs .flip.spell.back{height:clamp(280px,calc(100dvh - var(--fixB)),450px)}
+  body.kbs .flip.spell .picB{width:clamp(60px,calc(100dvh - 560px),130px)}
+}
 </style>
 </head>
 <body>
@@ -909,6 +927,7 @@ function kbShow(on, practice){   // on：顯示畫面鍵盤；practice：預習�
   document.body.classList.toggle("kbs", kbOn());
   $("kb").classList.toggle("hidden", !use);
   $("kbLine").classList.toggle("hidden", !(use && practice));
+  document.body.classList.toggle("kbp", !!(use && practice));   // 跟著拼一次：背面＋鍵盤同時出現，卡片要矮一點
   // 畫面鍵盤：底線和「再聽一次」搬到鍵盤正上方；系統鍵盤：放回卡片裡
   $("ansPanel").classList.toggle("hidden", !(use && !practice));
   if(kbOn()) $("ansPanel").append($("lenF"), $("sayAns")); else $("fSpell").append($("lenF"), $("sayAns"));
