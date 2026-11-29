@@ -730,7 +730,7 @@ const WORDS = (window.WORD_DATA||[]).map(w=>({...w, id:slug(w.w), img: w.noimg ?
 const PER_DAY_OPTS = [3,5,7,10];   // 每天預習幾個新字（隔天考）：家長在設定頁選，預設 3（2026-11-27 媽媽決定）；2026-11-28 改成可選
 function perDay(){ return PER_DAY_OPTS.includes(S.perDay) ? S.perDay : 3; }   // 存在進度裡，每個學習者各自一份、跟著雲端走
 const MAX_EXTRA = 2;      // 考試全部一次就過（沒錯、沒用提示），可以再多預習 perDay() 個；一天最多加碼 2 輪
-const PV_TRY_MAX = 15;    // 預習時一直遇到本來就會的字，一輪最多試幾個就停
+const PV_TRY_MAX = 10;    // 預習時一直遇到本來就會的字，一輪最多試幾個就停
 const GAPS = [0, 1, 2, 4, 8, 16];   // 第 1～5 級答對後，隔幾天再出現；第 5 級再答對＝學會
 const REVIEW_CAP = 20;    // 一天最多複習幾個，其餘延到隔天（避免幾天沒練後一次堆太多）
 const QUIZ_N = 3;         // 每天最後的「抽考關」：從已學會的字抽幾個
