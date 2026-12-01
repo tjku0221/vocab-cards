@@ -87,7 +87,8 @@ header h1 .logo{width:42px;height:42px;border-radius:14px;background:linear-grad
 .libsortrow{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--muted)}
 .libsortrow select{font-family:inherit;font-size:15px;font-weight:800;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
 .libsortrow .small{margin:0 0 0 auto;font-weight:700}
-.lrow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.lrow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.lrow:active{background:var(--line)}   /* 點一列＝打開整張卡（2026-12-01） */
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .lv0{background:#D9D2E3}.lv1{background:var(--pink-d)}.lv2{background:#E8B83A}.lv3{background:var(--lav-d)}.lv4{background:var(--mint-d)}
 .lword{flex:1;min-width:0}
@@ -1249,16 +1250,17 @@ function renderLib(){
   $("libCount").textContent=`${L.length} 個單字`;
   const topicCnt={}; if(lib.sort==="topic") L.forEach(w=>{ const k=baseTopic(w); topicCnt[k]=(topicCnt[k]||0)+1; });
   let html="", topic="";
-  for(const w of L){
+  $("libList").dataset.ids=L.map(w=>w.id).join(",");
+  L.forEach((w,i)=>{
     if(lib.sort==="topic" && baseTopic(w)!==topic){ topic=baseTopic(w); html+=`<div class="libtopic">${lib.cat?"":catOf(w).split(" ")[0]+" "}${topic}<small>${topicCnt[topic]} 個</small></div>`; }
     const lv=level(w);
-    html+=`<div class="lrow"><span class="dot lv${lv}"></span>
+    html+=`<div class="lrow" data-open="${i}"><span class="dot lv${lv}"></span>
       <div class="lword"><b>${w.w}${S.pv[w.id]!==undefined?' <em class="pvtag">📌 預習中</em>':""}</b><span>${w.pos}｜${w.zh}</span></div>
       <button class="flag" data-say="${w.id}" data-acc="us" aria-label="美式發音">美</button>
       <button class="flag" data-say="${w.id}" data-acc="uk" aria-label="英式發音">英</button>
       <button class="star ${S.stars[w.id]?"on":""}" data-star="${w.id}" aria-label="收藏">${S.stars[w.id]?"★":"☆"}</button>
       <span class="known on${lv===4?"":" ghost"}">✓ 會了</span></div>`;   // 只顯示、不能點：要靠考試才會變「會了」（2026-11-28）
-  }
+  });
   $("libList").innerHTML = html || `<p style="text-align:center;color:var(--muted);padding:30px">${lib.filter==="star"&&!searching?"還沒有收藏的字，按 ☆ 就能收藏":"沒有符合的字"}</p>`;
   $("libReview").textContent = L.length ? `📝 複習這些字（抽 ${Math.min(L.length,20)} 個）` : "📝 複習這些字";
 }
@@ -1296,7 +1298,8 @@ function updLibToggle(){
   $("libToggle").innerHTML=`<span>篩選：${esc(f)}・${esc(lib.cat||"全部主題")}${lib.sub?"・"+esc(lib.sub):""}</span><b>${open?"收起 ▴":"展開 ▾"}</b>`;
 }
 $("libModal").addEventListener("click", e=>{
-  const t=e.target.closest("button"); if(!t) return;
+  const t=e.target.closest("button");
+  if(!t){ const row=e.target.closest(".lrow[data-open]"); if(row) cmOpen(($("libList").dataset.ids||"").split(",").filter(Boolean), Number(row.dataset.open)); return; }   // 點字那一列＝打開整張卡，可以上一個／下一個看下去
   if(t.id==="libToggle"){ libTools().classList.toggle("open"); updLibToggle(); }
   else if(t.dataset.lf){ lib.filter=t.dataset.lf; libClose(); renderLib(); }
   else if(t.dataset.lc!==undefined){ lib.cat=t.dataset.lc; lib.sub=""; if(!lib.cat) libClose(); renderLib(); document.querySelector(".sheet.lib").scrollTop=0; }   // 選了大類先不收，還要選小主題
