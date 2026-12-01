@@ -17,7 +17,7 @@ window.WORD_DATA = [
   {w:"yes",       topic:"打招呼", pos:"adv.", zh:"是；對",   en:"When the coach asked who wanted to go first, I said yes right away.",                       ct:"教練問誰想先來時，我馬上說好。", kk:"jɛs"},
   {w:"no",        topic:"打招呼", pos:"adv.", zh:"不；不是", en:"My parents said no when I asked if I could stay up until midnight.",              ct:"我問爸媽能不能熬夜到半夜，他們說不行。", kk:"no"},
   {w:"okay",      topic:"打招呼", pos:"a.",   zh:"好的；沒問題", en:"It's okay to make mistakes, as long as you learn something from them.",      ct:"犯錯沒關係，只要你能從中學到東西就好。", kk:"oˋke"},
-  {w:"welcome",   topic:"打招呼", pos:"a.",   zh:"受歡迎的；不客氣", en:"The new student felt welcome because everyone in our class was so friendly.",            ct:"我們班每個人都很友善，所以新同學覺得很受歡迎。", kk:"ˋwɛlkəm"},
+  {w:"welcome",   topic:"打招呼", pos:"a.",   zh:"受歡迎的；不客氣", en:"The new student felt welcome because everyone in our class was so friendly.",            ct:"我們班每個人都很友善，所以新同學覺得大家都很歡迎他。", kk:"ˋwɛlkəm"},
   // ── 家人 ──
   {w:"mom",       topic:"家人", pos:"n.", zh:"媽媽",   en:"My mom always reminds me to bring an umbrella when the sky looks gray.",            ct:"天空灰灰的時候，我媽總會提醒我帶傘。", kk:"mɑm"},
   {w:"dad",       topic:"家人", pos:"n.", zh:"爸爸",   en:"My dad taught me how to ride a bike when I was six.",    ct:"我六歲時，我爸教我騎腳踏車。", kk:"dæd"},
